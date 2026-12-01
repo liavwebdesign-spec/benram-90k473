@@ -11,6 +11,18 @@
   if (window.gsap) gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
   document.querySelectorAll("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
 
+  // in-page links glide to their section (only on a click, so scripted scrolls stay instant)
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if (!a || ev.defaultPrevented) return;
+    var id = a.getAttribute("href").slice(1); if (!id) return; var t = document.getElementById(id); if (!t) return;
+    ev.preventDefault();
+    t.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
+    // the focus moves with the scroll (skip link, keyboard users)
+    if (!t.matches("a,button,input,select,textarea,[tabindex]")) t.setAttribute("tabindex", "-1");
+    t.focus({ preventScroll: true });
+    if (history.replaceState) history.replaceState(null, "", "#" + id);
+  });
+
   function inView(el, f, frac) {
     function chk() { var r = el.getBoundingClientRect(); if (r.top < innerHeight * (frac || .88) && r.bottom > 0) { off(); f(); } }
     function off() { removeEventListener("scroll", chk); removeEventListener("resize", chk); }
@@ -63,6 +75,21 @@
     li.querySelectorAll(".mg a").forEach(function (a) { a.addEventListener("click", function () { setMega(li, false); }); });
   });
   document.addEventListener("click", function (e) { megas.forEach(function (li) { if (!li.contains(e.target)) setMega(li, false); }); });
+
+  /* ---------- the ivory strip: turned by hand only, never on its own ---------- */
+  (function strip() {
+    var msgs = [].slice.call(hd.querySelectorAll(".strip-m")), at = 0;
+    if (msgs.length < 2) return;
+    hd.querySelectorAll("[data-strip]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = +b.getAttribute("data-strip");
+        msgs[at].hidden = true; msgs[at].classList.remove("is-in", "is-on");
+        at = (at + d + msgs.length) % msgs.length;
+        var m = msgs[at]; m.hidden = false; m.style.setProperty("--dir", d < 0 ? 1 : -1);
+        void m.offsetWidth; m.classList.add("is-in", "is-on");
+      });
+    });
+  })();
 
   /* ---------- mobile drawer ---------- */
   (function drawer() {
@@ -151,9 +178,12 @@
   var age = document.getElementById("age"), ageNo = document.getElementById("age-no"), skipBtn = intro.querySelector("[data-skip]");
   hero.querySelectorAll(".rv").forEach(function (el, i) { el.style.setProperty("--i", i); });
   var params = new URLSearchParams(location.search);
-  if (params.has("intro")) { try { localStorage.removeItem("benram-18"); sessionStorage.removeItem("benram-seen"); } catch (e) {} }
+  // the age answer lives for one visit only (Ben, 30.11.2026: every visitor is asked). localStorage kept it forever,
+  // so a returning visitor never saw the question
+  try { localStorage.removeItem("benram-18"); } catch (e) {}
+  if (params.has("intro")) { try { sessionStorage.removeItem("benram-18"); sessionStorage.removeItem("benram-seen"); } catch (e) {} }
   var adult = false, seen = false;
-  try { adult = localStorage.getItem("benram-18") === "1"; seen = sessionStorage.getItem("benram-seen") === "1"; } catch (e) {}
+  try { adult = sessionStorage.getItem("benram-18") === "1"; seen = sessionStorage.getItem("benram-seen") === "1"; } catch (e) {}
   // the QA gates open the page in headless Chrome, which no visitor uses: they test the page behind the gate.
   // The gate itself is filmed with ?intro (_tools/film-intro.mjs).
   if (/HeadlessChrome/.test(navigator.userAgent) && !params.has("intro")) { adult = true; seen = true; }
@@ -188,7 +218,7 @@
     V.running = true; measureVortex();
     gsap.set(wm, { opacity: 0 });
     gsap.ticker.add(tick);
-    gsap.to(V, { appear: 1, duration: 1.2, ease: "power2.out" });
+    gsap.to(V, { appear: 1, duration: 1.6, ease: "power2.out" });
   }
   function centreBottle() {
     var r = bottle.getBoundingClientRect(), sc = Math.min(innerWidth < 768 ? 1.9 : 1.15, innerHeight * .78 / r.height);
@@ -220,10 +250,13 @@
   function converge(fast) {
     intro.classList.add("is-flying"); skipBtn.hidden = false;
     var tl = gsap.timeline({ onComplete: land });
-    tl.to(V, { spin: fast ? 1.6 : 2.2, duration: .5, ease: "power2.in" }, 0);
-    tl.to(E, { p: 1, duration: fast ? 1.2 : 1.5, ease: "power3.inOut", stagger: { each: fast ? .016 : .022, from: "random" } }, fast ? .1 : .2);
-    tl.add(function () { wordmarkIn(0); }, ">-0.35");
-    tl.to({}, { duration: .45 });
+    // Ben, 30.11.2026: a little longer and more dramatic. The storm winds up harder before the pieces fly home,
+    // and the closed bottle holds a beat with its name before it docks
+    tl.to(V, { spin: fast ? 2.2 : 3.4, duration: fast ? .6 : .95, ease: "power2.in" }, 0);
+    tl.to(E, { p: 1, duration: fast ? 1.5 : 1.95, ease: "power3.inOut", stagger: { each: fast ? .02 : .03, from: "random" } }, fast ? .25 : .55);
+    tl.add(function () { wordmarkIn(0); }, ">-0.4");
+    tl.to(bottle, { scale: "*=1.035", duration: .35, ease: "power2.out", yoyo: true, repeat: 1 }, ">-0.1");
+    tl.to({}, { duration: .55 });
     converging = tl;
   }
   function skip() {
@@ -251,7 +284,7 @@
     try { sessionStorage.setItem("benram-seen", "1"); } catch (e) {}
   }
   age.querySelector("[data-age=yes]").addEventListener("click", function () {
-    try { localStorage.setItem("benram-18", "1"); } catch (e) {}
+    try { sessionStorage.setItem("benram-18", "1"); } catch (e) {}
     age.classList.add("gone"); age.setAttribute("aria-hidden", "true");
     if (still()) { openPageStill(); return; }
     setTimeout(function () { age.hidden = true; }, 420);
@@ -277,17 +310,19 @@
   /* ---------- after landing: the bottle breathes, and leans away from the cursor like leaves in a draught ---------- */
   function breathe() {
     if (still()) return;
-    var ptr = null, live = true, t0 = performance.now();
-    var W = E.map(function (e, i) { return { px: e.b.cx, py: e.b.y + e.b.h, amp: .5 + (i % 5) * .18, ph: i * 1.7, ox: 0, oy: 0, ro: 0 }; });
-    svg.addEventListener("pointermove", function (ev) {
-      var m = svg.getScreenCTM(); if (!m) return; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; pt = pt.matrixTransform(m.inverse());
-      ptr = { x: pt.x, y: pt.y };
+    // 30.11.2026 (dom-churn): the steady sway is a CSS animation on the `rotate` property (no DOM writes at rest).
+    // JS only runs while the cursor is near, and stops as soon as every leaf has settled.
+    var ptr = null, running = false;
+    var W = E.map(function (e, i) {
+      e.el.removeAttribute("transform");
+      e.el.style.setProperty("--sa", (.5 + (i % 5) * .18).toFixed(2));
+      e.el.style.setProperty("--sdl", (-((i * 1.7) % 9)).toFixed(2) + "s");
+      e.el.classList.add("sway");
+      return { px: e.b.cx, py: e.b.y + e.b.h, ox: 0, oy: 0, ro: 0, s: "" };
     });
-    hero.addEventListener("pointerleave", function () { ptr = null; });
-    new IntersectionObserver(function (es) { live = es[0].isIntersecting; }).observe(hero);
-    gsap.ticker.add(function () {
-      if (!live || doc.classList.contains("a11y-still")) return;
-      var t = (performance.now() - t0) / 1000;
+    function tick() {
+      if (doc.classList.contains("a11y-still")) ptr = null;
+      var moving = false;
       for (var i = 0; i < E.length; i++) {
         var e = E[i], w = W[i], tx = 0, ty = 0, tr = 0;
         if (ptr) {
@@ -295,15 +330,26 @@
           if (f > 0) { tx = dx / (d || 1) * 7 * f; ty = dy / (d || 1) * 5 * f; tr = (dx > 0 ? 1 : -1) * 5 * f; }
         }
         w.ox += (tx - w.ox) * .08; w.oy += (ty - w.oy) * .08; w.ro += (tr - w.ro) * .08;
-        var sway = Math.sin(t * .7 + w.ph) * w.amp;
-        e.el.setAttribute("transform", "translate(" + w.ox.toFixed(2) + " " + w.oy.toFixed(2) + ") rotate(" + (sway + w.ro).toFixed(2) + " " + w.px.toFixed(1) + " " + w.py.toFixed(1) + ")");
+        if (Math.abs(tx - w.ox) > .01 || Math.abs(ty - w.oy) > .01 || Math.abs(tr - w.ro) > .01) moving = true;
+        var s = (Math.abs(w.ox) < .01 && Math.abs(w.oy) < .01 && Math.abs(w.ro) < .01) ? "" :
+          "translate(" + w.ox.toFixed(2) + " " + w.oy.toFixed(2) + ") rotate(" + w.ro.toFixed(2) + " " + w.px.toFixed(1) + " " + w.py.toFixed(1) + ")";
+        if (s !== w.s) { w.s = s; if (s) e.el.setAttribute("transform", s); else e.el.removeAttribute("transform"); }
       }
+      if (!moving && !ptr) { gsap.ticker.remove(tick); running = false; }
+    }
+    function wake() { if (!running) { running = true; gsap.ticker.add(tick); } }
+    svg.addEventListener("pointermove", function (ev) {
+      if (doc.classList.contains("a11y-still")) return;
+      var m = svg.getScreenCTM(); if (!m) return; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; pt = pt.matrixTransform(m.inverse());
+      ptr = { x: pt.x, y: pt.y }; wake();
     });
+    hero.addEventListener("pointerleave", function () { ptr = null; wake(); });
   }
 
   /* ---------- the corridor (C12): drag with the mouse, buttons, native swipe on touch ---------- */
   (function corridor() {
     var c = document.querySelector("[data-corridor]"), prev = document.querySelector('[data-cor="-1"]'), next = document.querySelector('[data-cor="1"]');
+    if (!c || !prev || !next) return;   // 30.11.2026: the home page shows the shop groups as a still grid (Ben: no carousel)
     function step() { var card = c.querySelector(".cat"); return card ? (card.offsetWidth + 16) * 2 : 400; }
     function upd() { var max = c.scrollWidth - c.clientWidth, x = Math.abs(c.scrollLeft); prev.disabled = x < 4; next.disabled = x > max - 4; }
     prev.addEventListener("click", function () { c.scrollBy({ left: step(), behavior: reduced ? "auto" : "smooth" }); });
@@ -321,15 +367,18 @@
 
   /* ---------- the shelf (C4) ---------- */
   (function shelf() {
-    var grid = document.querySelector("[data-grid]"), cart = document.querySelector("[data-cart]"), count = cart.querySelector(".count"), n = 0;
+    var grid = document.querySelector("[data-grid]"), cart = document.querySelector("[data-cart]"); if (!grid || !cart) return;
+    var count = cart.querySelector(".count"), n = 0;
     var money = function (v) { return v.toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ₪"; };
     grid.innerHTML = window.BENRAM_SHELF.map(function (p, i) {
-      var per = (p.price / p.ml * 100).toFixed(2), facts = p.ml + ' מ"ל · ' + p.abv + "% אלכוהול" + (p.kosher ? " · כשר" : "");
-      return '<article class="card reveal" style="--i:' + (i % 4) + '">' +
+      var per = (p.price / p.ml * 100).toFixed(2), sep = '<i aria-hidden="true">|</i>';
+      var facts = '<span class="g">' + p.ml + ' מ"ל' + sep + p.abv + "%</span>" + '<i class="mid" aria-hidden="true">|</i><span class="g">' + p.origin.split(" · ")[0] + (p.kosher ? sep + "כשר" : "") + "</span>";
+      return '<article class="card reveal" style="--i:' + (i % 3) + '">' +
         '<a class="card-a" href="#picks" aria-label="' + p.name + ", " + money(p.price) + '">' +
-        '<div class="card-img"><img src="images/stock/' + p.img + '.webp" alt="" width="800" height="1000" loading="lazy">' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
-        '<span class="card-origin">' + p.origin + "</span><h3>" + p.name + '</h3><span class="card-facts">' + facts + "</span></a>" +
-        '<span class="card-price"><b>' + money(p.price) + "</b><small>" + money(+per) + ' ל-100 מ"ל</small></span>' +
+        '<div class="card-img"><span class="card-pic"><img src="images/stock/' + p.img + '.webp" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
+        "<h3>" + p.name + "</h3></a>" +
+        '<span class="card-price"><b>' + money(p.price) + '</b><small>מחיר לדוגמה · ' + money(+per) + ' ל-100 מ"ל</small></span>' +
+        '<span class="card-facts">' + facts + "</span>" +
         '<button class="card-add" type="button" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';
     }).join("");
     grid.addEventListener("click", function (e) {
@@ -354,9 +403,8 @@
         onUpdate: function (st) { var k = Math.round(st.progress * spans.length); spans.forEach(function (s, i) { s.classList.toggle("on", i < k); }); } } })
       .fromTo(inner, { yPercent: 110, rotate: 5 }, { yPercent: 0, rotate: 0, ease: "power3.out", stagger: .18, duration: 1, immediateRender: false });   // hidden only once the line is on its way in, below the fold
     // the leaf: drifts up and turns with the scroll, and sways by itself once it has been drawn
-    gsap.fromTo(art, { y: 40, rotate: -10 }, { y: -30, rotate: 6, ease: "none", scrollTrigger: { trigger: mono, start: "top bottom", end: "bottom top", scrub: true } });
-    var leaf = art.querySelector(".draw");
-    if (leaf) gsap.to(leaf, { rotate: 4, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 2.4 });
+    gsap.fromTo(art, { y: 48 }, { y: -48, ease: "none", scrollTrigger: { trigger: mono, start: "top bottom", end: "bottom top", scrub: true } });   // one container for both leaves
+    art.querySelectorAll(".draw").forEach(function (leaf) { leaf.classList.add("leaf-sway"); });   // CSS animation, no per-frame DOM writes
   })();
 
   /* ---------- house of brands: the route (MV:g45). The path is built from the real dot positions, so it always passes
@@ -367,16 +415,28 @@
     var stops = [].slice.call(root.querySelectorAll(".stop")), dots = stops.map(function (s) { return s.querySelector(".stop-dot"); });
     var arts = stops.map(function (s) { return s.querySelector(".draw"); }), lit = stops.map(function () { return false; });
     var vertical = false;   // phone: the route runs down the page, so its tip follows the reading line, not the section's end
+    var F = stops.map(function (s, i) { return i / (stops.length - 1); });   // where along the line each stop sits (0..1)
     function build() {
       var R = root.getBoundingClientRect(), P = dots.map(function (d) { var r = d.getBoundingClientRect(); return [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top]; });
       svg.setAttribute("viewBox", "0 0 " + Math.round(R.width) + " " + Math.round(R.height));
-      vertical = Math.abs(P[1][0] - P[0][0]) < 4; var d = "M" + P[0][0].toFixed(1) + "," + P[0][1].toFixed(1);
+      vertical = Math.abs(P[1][0] - P[0][0]) < 4; var d = "M" + P[0][0].toFixed(1) + "," + P[0][1].toFixed(1), ends = [d];
       for (var i = 1; i < P.length; i++) {
         var a = P[i - 1], b = P[i], w = (i % 2 ? 1 : -1);
-        if (vertical) { var my = (b[1] - a[1]) / 2; d += " C" + (a[0] + 14 * w) + "," + (a[1] + my * .6) + " " + (b[0] + 14 * w) + "," + (b[1] - my * .6) + " " + b[0] + "," + b[1]; }
-        else { var mx = (b[0] - a[0]) / 2; d += " C" + (a[0] + mx * .7) + "," + (a[1] - 46 * w) + " " + (b[0] - mx * .7) + "," + (b[1] + 46 * w) + " " + b[0] + "," + b[1]; }
+        // decided per segment: on desktop the timeline snakes over two rows, so one segment (the turn) runs down
+        if (Math.abs(b[0] - a[0]) < 4) {
+          var my = (b[1] - a[1]) / 2, out = vertical ? 14 * w : (a[0] < R.width / 2 ? -1 : 1) * Math.min(90, R.width * .06);
+          d += " C" + (a[0] + out) + "," + (a[1] + my * .6) + " " + (b[0] + out) + "," + (b[1] - my * .6) + " " + b[0] + "," + b[1];
+        } else { var mx = (b[0] - a[0]) / 2; d += " C" + (a[0] + mx * .7) + "," + (a[1] - 46 * w) + " " + (b[0] - mx * .7) + "," + (b[1] + 46 * w) + " " + b[0] + "," + b[1]; }
+        ends.push(d);
       }
       path.setAttribute("d", d);
+      // the segments differ in length (the turn is long), so measure where each stop really falls along the line
+      try {
+        var tmp = document.createElementNS("http://www.w3.org/2000/svg", "path"); svg.appendChild(tmp);
+        var total = path.getTotalLength() || 1;
+        F = ends.map(function (s, i) { if (!i) return 0; tmp.setAttribute("d", s); return tmp.getTotalLength() / total; });
+        svg.removeChild(tmp);
+      } catch (e) {}
     }
     function light(i, on) {
       if (lit[i] === on) return; lit[i] = on; stops[i].classList.toggle("is-lit", on);
@@ -389,7 +449,7 @@
       onRefresh: build,
       onUpdate: function (st) {
         gsap.set(path, { drawSVG: (st.progress * 100).toFixed(2) + "%" });
-        stops.forEach(function (s, i) { light(i, st.progress >= (i / (stops.length - 1)) * .98 - .01); });
+        stops.forEach(function (s, i) { light(i, st.progress >= F[i] * .98 - .01); });
       } });
   })();
 
@@ -413,7 +473,11 @@
       return { x: s.x + M.vb[0] * q - t.x, y: s.y + M.vb[1] * q - t.y, scale: M.vb[2] * q / (M.m.offsetWidth || 1) };
     }
     if (still() || !window.ScrollTrigger) return;   // reduced motion: Ben's printed tools, as they are
-    var LAND = 1, GAP = .22, tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top 72%", end: "bottom 96%", scrub: .6, invalidateOnRefresh: true } });
+    // Ben, 30.11.2026: let the tools stand white for a moment before the botanicals arrive. So the flight is no longer
+    // scrubbed by the scroll: it plays by itself, once, after a short white hold
+    var LAND = 1.4, GAP = .35, tl = gsap.timeline({ paused: true });
+    ScrollTrigger.create({ trigger: root, start: "top 55%", once: true,
+      onEnter: function () { gsap.delayedCall(1.8, function () { tl.invalidate().restart(); }); } });
     marks.forEach(function (M, k) {
       var t0 = k * GAP, spin = [-28, 22, -16][k], li = M.m.closest(".pour-tool"), print = li.querySelector(".pour-print");
       var flask = li.classList.contains("pour-flask");
@@ -435,7 +499,7 @@
           .fromTo(print, { opacity: 0 }, { opacity: 1, duration: .18, ease: "none" }, t0 + LAND * .97);
       } else {
         // the print blooms out of the spot where the botanical landed
-        tl.fromTo(print, { clipPath: "circle(0% at " + cx + " " + cy + ")" }, { clipPath: "circle(120% at " + cx + " " + cy + ")", duration: .55, ease: "power2.out" }, t0 + LAND * .95);
+        tl.fromTo(print, { clipPath: "circle(0% at " + cx + " " + cy + ")" }, { clipPath: "circle(120% at " + cx + " " + cy + ")", duration: .9, ease: "power2.out" }, t0 + LAND * .95);
       }
       tl.to(M.m, { autoAlpha: 0, duration: .2, ease: "none" }, t0 + LAND * 1.02);
     });
@@ -456,7 +520,10 @@
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.value.trim())) { m.className = "ft-msg err"; m.textContent = "נראה שחסר משהו בכתובת. אפשר לבדוק שוב?"; i.setAttribute("aria-invalid", "true"); i.focus(); return; }
-      i.removeAttribute("aria-invalid"); m.className = "ft-msg"; m.textContent = "נרשמתם. הבקבוקים החדשים יגיעו אליכם למייל."; f.reset();
+      i.removeAttribute("aria-invalid");
+      var ok = f.querySelector("#nc");   // consent: unchecked by default, required before sending (Spam Law, sec. 30A)
+      if (ok && !ok.checked) { m.className = "ft-msg err"; m.textContent = "כדי להצטרף צריך לסמן שמסכימים לקבל מיילים."; ok.setAttribute("aria-invalid", "true"); ok.focus(); return; }
+      if (ok) ok.removeAttribute("aria-invalid"); m.className = "ft-msg"; m.textContent = "נרשמתם. הבקבוקים החדשים יגיעו אליכם למייל."; f.reset();
     });
   })();
 })();
