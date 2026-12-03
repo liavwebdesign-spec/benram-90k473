@@ -549,8 +549,8 @@
       var v = {}; box.querySelectorAll("[data-ck]").forEach(function (c) { v[c.dataset.ck] = !opts.hidden && c.checked; }); put(v);
     });
     box.querySelector("[data-ck-set]").addEventListener("click", function () { opts.hidden = false; box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; });
-    document.querySelectorAll("[data-cookies]").forEach(function (b) { b.addEventListener("click", function () { open(true); box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; }); });
-    var foot = document.querySelector(".ft-warn");
+    document.querySelectorAll("[data-cookies]").forEach(function (b) { b.addEventListener("click", function () { open(true); box.classList.remove("is-tucked"); box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; }); });
+    var foot = document.querySelector("footer.ft");
     if (foot && "IntersectionObserver" in window) new IntersectionObserver(function (es) { box.classList.toggle("is-tucked", es[0].isIntersecting || es[0].boundingClientRect.top < 0); }).observe(foot);
     if (get()) return;
     (function wait() { if (doc.classList.contains("is-intro")) return setTimeout(wait, 600); setTimeout(function () { if (!get()) open(false); }, 1200); })();
