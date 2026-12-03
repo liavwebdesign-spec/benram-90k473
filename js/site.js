@@ -164,7 +164,9 @@
   /* ==========================================================================
      THE SIGNATURE: vortex → bottle → hero
      ========================================================================== */
-  var hero = document.getElementById("hero"), intro = document.getElementById("intro");
+  // the shop page has no hero: it asks the age on a still page, and the vortex stays for the home page
+  var home = !!document.getElementById("hero");
+  var hero = document.getElementById("hero") || document.createElement("div"), intro = document.getElementById("intro");
   var age = document.getElementById("age"), ageNo = document.getElementById("age-no"), skipBtn = intro.querySelector("[data-skip]");
   hero.querySelectorAll(".rv").forEach(function (el, i) { el.style.setProperty("--i", i); });
   var params = new URLSearchParams(location.search);
@@ -286,12 +288,12 @@
   function openPageStill() {
     doc.classList.add("intro-out");
     setTimeout(function () { doc.classList.remove("is-intro", "intro-out"); lockPage(false); hero.classList.add("is-in"); if (window.ScrollTrigger) ScrollTrigger.refresh(); }, 350);
-    try { sessionStorage.setItem("benram-seen", "1"); } catch (e) {}
+    try { if (home) sessionStorage.setItem("benram-seen", "1"); } catch (e) {}
   }
   age.querySelector("[data-age=yes]").addEventListener("click", function () {
     try { sessionStorage.setItem("benram-18", "1"); } catch (e) {}
     age.classList.add("gone"); age.setAttribute("aria-hidden", "true");
-    if (still()) { openPageStill(); return; }
+    if (still() || !home) { openPageStill(); return; }
     setTimeout(function () { age.hidden = true; }, 420);
     converge(false);
   });
@@ -299,7 +301,9 @@
     age.hidden = true; ageNo.hidden = false; if (V.running) gsap.to(V, { spin: .35, duration: 1.2 });
   });
 
-  if (seen && adult) {                                                   // same visit, back on the home page: no intro
+  if (!home) {
+    if (!adult) { doc.classList.add("is-intro"); lockPage(true); staticIntro(); }
+  } else if (adult && (seen || location.hash.length > 1)) {   // also a link straight to a section (from the shop)                                            // same visit, back on the home page: no intro
     hero.classList.add("is-in"); gsap.set(wm, { opacity: 1 }); breathe();
   } else {
     doc.classList.add("is-intro"); lockPage(true);
@@ -372,25 +376,35 @@
 
   /* ---------- the shelf (C4) ---------- */
   (function shelf() {
-    var grid = document.querySelector("[data-grid]"), cart = document.querySelector("[data-cart]"); if (!grid || !cart) return;
-    var count = cart.querySelector(".count"), n = 0;
+    var grid = document.querySelector("[data-grid]"), shop = document.querySelector("[data-shop]"), cart = document.querySelector("[data-cart]"); if (!(grid || shop) || !cart) return;
+    var count = cart.querySelector(".count"), KEY = "benram-cart", items = [];
+    try { items = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) {}
     var money = function (v) { return v.toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ₪"; };
-    grid.innerHTML = window.BENRAM_SHELF.map(function (p, i) {
-      var per = (p.price / p.ml * 100).toFixed(2), sep = '<i aria-hidden="true">|</i>';
-      var facts = '<span class="g">' + p.ml + ' מ"ל' + sep + p.abv + "%</span>" + '<i class="mid" aria-hidden="true">|</i><span class="g">' + p.origin.split(" · ")[0] + (p.kosher ? sep + "כשר" : "") + "</span>";
+    if (grid) grid.innerHTML = window.BENRAM_SHELF.map(function (p, i) {
+      var per = (p.price / p.ml * 100).toFixed(2), country = p.origin.split(" · ")[0];
+      var ic = function (n) { return '<svg class="ic a16" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
+      var cont = /יפן/.test(country) ? "a-asia" : /צרפת|סקוטלנד|אנגליה|איטליה|ספרד|יוון|גרמניה/.test(country) ? "a-europe" : "a-world";
+      var facts = "<span>" + ic("a-volume") + p.ml + ' מ"ל</span><span>' + ic("a-abv") + p.abv + "%</span><span>" + ic(cont) + country + "</span>" + (p.kosher ? "<span>" + ic("a-kosher") + "כשר</span>" : "");
       return '<article class="card reveal" style="--i:' + (i % 3) + '">' +
-        '<a class="card-a" href="#picks" aria-label="' + p.name + ", " + money(p.price) + '">' +
+        '<a class="card-a" href="' + (p.href || "#picks") + '" aria-label="' + p.name + ", " + money(p.price) + '">' +
         '<div class="card-img"><span class="card-pic"><img src="images/stock/' + p.img + '.webp" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
         "<h3>" + p.name + "</h3></a>" +
         '<span class="card-price"><b>' + money(p.price) + '</b><small>מחיר לדוגמה · ' + money(+per) + ' ל-100 מ"ל</small></span>' +
-        '<span class="card-facts">' + facts + "</span>" +
-        '<button class="card-add" type="button" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';
+        '<span class="card-facts ico">' + facts + "</span>" +
+        '<button class="card-add" type="button" data-id="' + p.img + '" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';
     }).join("");
-    grid.addEventListener("click", function (e) {
+    function key(b) { return b.getAttribute("data-id"); }
+    function mark(b, on) { b.classList.toggle("is-added", on); b.lastChild.textContent = on ? "בסל" : "הוספה לסל"; }
+    function total() { var n = items.length; count.hidden = n < 1; count.textContent = n; cart.setAttribute("aria-label", "סל הקניות, " + n + " פריטים"); }
+    var box = grid || shop;
+    box.querySelectorAll(".card-add").forEach(function (b) { if (items.indexOf(key(b)) > -1) mark(b, true); });
+    total();
+    box.addEventListener("click", function (e) {
       var b = e.target.closest(".card-add"); if (!b) return;
-      var on = !b.classList.contains("is-added"); b.classList.toggle("is-added", on);
-      b.lastChild.textContent = on ? "בסל" : "הוספה לסל"; n += on ? 1 : -1;
-      count.hidden = n < 1; count.textContent = n; cart.setAttribute("aria-label", "סל הקניות, " + n + " פריטים");
+      var k = key(b), on = items.indexOf(k) < 0;
+      if (on) items.push(k); else items.splice(items.indexOf(k), 1);
+      mark(b, on); total();
+      try { sessionStorage.setItem(KEY, JSON.stringify(items)); } catch (e2) {}
     });
   })();
 

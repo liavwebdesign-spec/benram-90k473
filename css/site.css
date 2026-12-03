@@ -369,6 +369,11 @@ html.is-intro .bottle { z-index: 101; }
   .card-add:not(.is-added):hover { border-color: var(--ink); background: var(--ink); color: var(--on-dark); }
 }
 .picks-more { margin-top: clamp(40px, 3.6vw, 64px); text-align: center; }
+/* the field icons on every card (volume, alcohol, continent, kosher), same set as the product page */
+.a16 { width: 16px; height: 16px; flex: none; }
+.card-facts.ico { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; white-space: normal; }
+.card-facts.ico span { display: inline-flex; align-items: center; gap: 6px; }
+.card-facts.ico .ic { color: var(--ink); }
 
 /* ==========================================================================
    BREATH · C14 monologue, the sentence inks itself word by word (MV:g48)
@@ -558,7 +563,7 @@ html.is-intro .bottle { z-index: 101; }
 .fab-wa { background: #fff; color: #128c4a; }
 .fab-a11y { background: var(--ink); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.78), 0 10px 28px rgba(5,40,48,.22); }
 .fab:active { transform: scale(.94); }
-html.md-open .fabs, html.is-intro .fabs { opacity: 0; visibility: hidden; }
+html.md-open .fabs, html.md-open .cookie, html.is-intro .fabs { opacity: 0; visibility: hidden; }
 
 /* ---------- accessibility toolbar (B19, built by a11y.js) ---------- */
 .a11y-scrim { position: fixed; inset: 0; z-index: 89; background: rgba(5,40,48,.4); opacity: 0; visibility: hidden; transition: opacity .25s var(--ease), visibility 0s linear .25s; }
@@ -691,3 +696,32 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
   .mono h2 .w { color: var(--ink); }
   .js .route .stop-txt, .js .route .stop-dot { opacity: 1; translate: none; scale: none; }
 }
+
+/* ==========================================================================
+   SHOP PAGE (shop.html): all the products, by the groups of the catalog. The card is the home page card.
+   ========================================================================== */
+.logo-src { position: fixed; top: 0; inset-inline-start: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.shop-top { display: grid; justify-items: center; gap: 24px; padding: clamp(32px, 4vw, 72px) var(--gutter); text-align: center; }
+.shop-top h1 { font-size: var(--fs-h2); line-height: 1.04; }
+.shop-top > p { max-width: var(--measure); font-size: var(--fs-lead); line-height: 1.65; color: var(--muted-strong); }
+.shop-search { display: grid; width: min(100%, 440px); }
+.shop-search input { width: 100%; min-height: 48px; padding: 0 24px; border: 1px solid color-mix(in srgb, var(--teal) 28%, transparent); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; text-align: center; }
+.shop-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.shop-chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ivory); color: var(--ink); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .shop-chips a:hover { background: var(--sand); } }
+.shop-sec { padding-block: clamp(40px, 4.5vw, 72px); }
+.shop-sec[hidden], .shop-sec .card[hidden] { display: none; }
+.shop-sec + .shop-sec { border-top: 1px solid color-mix(in srgb, var(--teal) 12%, transparent); }
+.shop-grid { --img-h: clamp(232px, 19vw, 352px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 2.4vw, 48px) var(--gap-m); }
+.shop-grid .card { scroll-margin-top: calc(var(--hdr) + 16px); }
+.card-by { font-size: var(--fs-micro); line-height: 1.4; color: var(--muted-strong); }
+.card-note { font-size: var(--fs-micro); line-height: 1.4; color: var(--muted-strong); text-wrap: balance; }
+.card-price .tbd { font-size: var(--fs-micro); font-weight: 400; color: var(--muted-strong); }
+.shop-none { padding: 48px var(--gutter) 96px; text-align: center; background: var(--ivory); }
+@media (max-width: 1023px) { .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .shop-grid { --img-h: 208px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .shop-sec { padding-inline: 12px; }
+}
+.card h3 .lat { display: block; font-size: .85em; }
+@media (max-width: 767px) { .shop-grid .card-add { padding-inline: 8px; gap: 6px; white-space: nowrap; } }
