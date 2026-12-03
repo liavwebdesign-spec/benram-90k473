@@ -30,22 +30,12 @@
     requestAnimationFrame(chk); setTimeout(chk, 300);
   }
 
-  /* ---------- header: headroom ---------- */
+  /* ---------- header: always on top (Ben, 2.12.2026: "נעול ומוקפא למעלה גם אם גוללים מטה"), a soft shadow once scrolled ---------- */
   var hd = document.getElementById("hd");
-  (function headroom() {
-    var last = scrollY, raf = 0;
-    function upd() {
-      raf = 0;
-      var y = scrollY, d = y - last, top = hd.offsetHeight + 24;
-      hd.classList.toggle("is-scrolled", y > 8);
-      var hold = hd.classList.contains("menu-open") || !!hd.querySelector(":focus-visible");
-      if (y <= top || hold) { hd.classList.remove("is-hidden"); last = y; return; }
-      if (Math.abs(d) < 6) return;
-      hd.classList.toggle("is-hidden", d > 0);
-      last = y;
-    }
-    addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
-    hd.addEventListener("focusin", upd); upd();
+  (function pinned() {
+    var raf = 0;
+    function upd() { raf = 0; hd.classList.toggle("is-scrolled", scrollY > 8); }
+    addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); upd();
   })();
 
   /* ---------- mega menu (MV:b65): hover intent, click, keyboard ---------- */
@@ -158,7 +148,7 @@
     gsap.killTweensOf(parts); s.classList.add("is-pen"); strokeFor(s);
     gsap.fromTo(parts, { drawSVG: "0%" }, { drawSVG: "100%", duration: 1.9 * (speed || 1), ease: "power2.inOut",
       stagger: { amount: Math.min(1.1, parts.length * .03) * (speed || 1) },
-      onComplete: function () { s.classList.remove("is-pen"); } });
+      onComplete: function () { s.classList.remove("is-pen"); s.classList.remove("settle"); requestAnimationFrame(function () { s.classList.add("settle"); }); } });
   }
   slots.forEach(function (slot, k) {
     if (slot.dataset.drawOn) return;   // menu and route slots are drawn by their own owners
@@ -193,13 +183,21 @@
   var E = els.map(function (el, i) {
     var b = BOX[i], h = ((i * .618034) % 1) * 2 - 1;                 // level in the funnel, -1 top .. 1 bottom
     return { el: el, b: b, h: h, a0: i * 2.39996, w: .55 + ((i * .37) % 1) * .5, rot0: ((i * 97) % 360) - 180,
-      rotW: (((i * 13) % 7) - 3) * 9, s: (innerWidth < 768 ? .85 : 1) + ((i * .41) % 1) * (innerWidth < 768 ? .5 : .75), p: 0 };
+      rotW: (((i * 13) % 7) - 3) * 9, s: (innerWidth < 768 ? .85 : 1) + ((i * .41) % 1) * (innerWidth < 768 ? .5 : .75), p: 0,
+      // Ben, 2.12.2026: while the age question waits, the flowers roam and weave over the whole screen (two slow
+      // frequencies per piece, so every path loops differently)
+      fx: .16 + ((i * .29) % 1) * .14, fy: .13 + ((i * .53) % 1) * .12, px: (i * 1.13) % 6.28, py: (i * 2.71) % 6.28 };
   });
-  var V = { t: 0, appear: 0, R1: 900, Hs: 500, spin: 1, running: false, done: false };
+  var V = { t: 0, appear: 0, R1: 900, Hs: 500, spin: 1, roam: 1, running: false, done: false, L: 0, T: 0, W: 770, H: 1467 };
   function measureVortex(sc) {
     var r = bottle.getBoundingClientRect(), k = (r.height / 1466.98) || .5;
     V.R1 = Math.min(innerWidth * .4, innerHeight * .52, 640) / k;
     V.Hs = innerHeight * .3 / k;
+    // the whole viewport in the logo's own units (the bottle is centred and scaled while the intro runs)
+    var m = svg.getScreenCTM(); if (!m) return; m = m.inverse();
+    var a = svg.createSVGPoint(), b = svg.createSVGPoint(); a.x = 0; a.y = 0; b.x = innerWidth; b.y = innerHeight;
+    a = a.matrixTransform(m); b = b.matrixTransform(m);
+    V.L = a.x; V.T = a.y; V.W = b.x - a.x; V.H = b.y - a.y;
   }
   function paintVortex() {
     for (var i = 0; i < E.length; i++) {
@@ -207,6 +205,11 @@
       var r = (V.R1 * (.3 + .7 * (1 - e.h) / 2)) * (1 - p * .6);
       var z = Math.sin(a), depth = .72 + .5 * (z + 1) / 2;
       var vx = C.x + r * Math.cos(a), vy = C.y + e.h * V.Hs + r * .3 * z;
+      if (V.roam > 0) {
+        var ax = e.px + V.t * e.fx, ay = e.py + V.t * e.fy, m = V.roam;
+        var rx = V.L + V.W * (.5 + .44 * Math.sin(ax) + .04 * Math.sin(ax * 2.3 + i)), ry = V.T + V.H * (.5 + .42 * Math.sin(ay) + .05 * Math.cos(ay * 1.7 + i));
+        vx = rx * m + vx * (1 - m); vy = ry * m + vy * (1 - m); depth = depth * (1 - m) + .95 * m; z = z * (1 - m) + .5 * m;
+      }
       var X = vx * q + e.b.cx * p, Y = vy * q + e.b.cy * p;
       var sc = e.s * depth * q + p, rot = (e.rot0 + V.t * e.rotW) * q;
       e.el.setAttribute("transform", "translate(" + X.toFixed(1) + " " + Y.toFixed(1) + ") rotate(" + rot.toFixed(1) + ") scale(" + sc.toFixed(3) + ") translate(" + (-e.b.cx).toFixed(1) + " " + (-e.b.cy).toFixed(1) + ")");
@@ -252,8 +255,10 @@
     var tl = gsap.timeline({ onComplete: land });
     // Ben, 30.11.2026: a little longer and more dramatic. The storm winds up harder before the pieces fly home,
     // and the closed bottle holds a beat with its name before it docks
-    tl.to(V, { spin: fast ? 2.2 : 3.4, duration: fast ? .6 : .95, ease: "power2.in" }, 0);
-    tl.to(E, { p: 1, duration: fast ? 1.5 : 1.95, ease: "power3.inOut", stagger: { each: fast ? .02 : .03, from: "random" } }, fast ? .25 : .55);
+    // Ben, 2.12.2026: on "yes" a storm rises: the roaming pieces are pulled into one whirl, and only then fly home
+    tl.to(V, { roam: 0, duration: fast ? .7 : 1.3, ease: "power2.inOut" }, 0);
+    tl.to(V, { spin: fast ? 2.2 : 3.6, duration: fast ? .8 : 1.4, ease: "power2.in" }, 0);
+    tl.to(E, { p: 1, duration: fast ? 1.5 : 1.95, ease: "power3.inOut", stagger: { each: fast ? .02 : .03, from: "random" } }, fast ? .45 : 1.15);
     tl.add(function () { wordmarkIn(0); }, ">-0.4");
     tl.to(bottle, { scale: "*=1.035", duration: .35, ease: "power2.out", yoyo: true, repeat: 1 }, ">-0.1");
     tl.to({}, { duration: .55 });
@@ -316,7 +321,7 @@
     var W = E.map(function (e, i) {
       e.el.removeAttribute("transform");
       e.el.style.setProperty("--sa", (.5 + (i % 5) * .18).toFixed(2));
-      e.el.style.setProperty("--sdl", (-((i * 1.7) % 9)).toFixed(2) + "s");
+      e.el.style.setProperty("--sdl", (((i * .37) % 1) * .5).toFixed(2) + "s");
       e.el.classList.add("sway");
       return { px: e.b.cx, py: e.b.y + e.b.h, ox: 0, oy: 0, ro: 0, s: "" };
     });
@@ -445,7 +450,7 @@
     build(); addEventListener("resize", build); addEventListener("load", build);
     if (still() || !window.ScrollTrigger) { stops.forEach(function (s, i) { light(i, true); }); gsap.set(path, { drawSVG: "100%" }); return; }
     gsap.set(path, { drawSVG: "0%" });
-    ScrollTrigger.create({ trigger: root, start: function () { return vertical ? "top 78%" : "top 72%"; }, end: function () { return vertical ? "bottom 82%" : "bottom 60%"; }, scrub: .5, invalidateOnRefresh: true,
+    ScrollTrigger.create({ trigger: root, start: function () { return vertical ? "top 78%" : "top 72%"; }, end: function () { return vertical ? "bottom 82%" : "bottom 88%"; }, scrub: .5, invalidateOnRefresh: true,
       onRefresh: build,
       onUpdate: function (st) {
         gsap.set(path, { drawSVG: (st.progress * 100).toFixed(2) + "%" });
@@ -453,55 +458,51 @@
       } });
   })();
 
-  /* ---------- bar tools: the logo leaves the bottle. Each mark already sits on its tool; the flight starts it at the exact
-     place and size of the same botanical inside the small logo, so the logo really loses that piece as it flies ---------- */
+  /* ---------- inspired by the logo (Ben, 2.12.2026): each tool stands beside its box, both white. When the pair is really in
+     view, a botanical leaves the small logo for the tool and the lily leaves it for the box, and at the touch both get
+     dressed at once (the print blooms out of the landing spot). Each mark starts at the exact place and size of the same
+     botanical in the small logo, so the logo loses the piece as it flies ---------- */
   (function pour() {
     var root = document.querySelector(".pour"), src = root && root.querySelector(".pour-src"); if (!src) return;
     src.innerHTML = window.BENRAM_LOGO || "";
     var mini = src.querySelector("svg"); mini.setAttribute("aria-hidden", "true"); mini.setAttribute("focusable", "false"); mini.removeAttribute("role"); mini.removeAttribute("aria-label");
-    var VBW = 770.78;
-    var marks = [].slice.call(root.querySelectorAll(".pour-mark")).map(function (m) {
+    var VBW = 770.78, kits = [].slice.call(root.querySelectorAll(".kit"));
+    function at(el) { var x = 0, y = 0; while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x: x, y: y }; }
+    function prep(m) {
       var d = m.querySelector(".draw"), vb = d.getAttribute("viewBox").split(" ").map(Number);
       m.style.aspectRatio = vb[2] + " / " + vb[3];
-      d.classList.remove("is-pen"); gsap.set(d.querySelectorAll("path,polygon,circle"), { drawSVG: "100%" });   // it flies inked, like the logo it left
-      return { m: m, d: d, vb: vb, home: mini.querySelector('.el[data-el="' + m.dataset.draw + '"]'), landed: true };
-    });
-    // layout offsets inside .pour (offsetTop ignores transforms, so a mid-flight refresh still measures the landing spot)
-    function at(el) { var x = 0, y = 0; while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x: x, y: y }; }
-    function from(k) {
-      var M = marks[k], s = at(src), t = at(M.m), q = src.offsetWidth / VBW;
-      return { x: s.x + M.vb[0] * q - t.x, y: s.y + M.vb[1] * q - t.y, scale: M.vb[2] * q / (M.m.offsetWidth || 1) };
+      d.classList.remove("is-pen"); gsap.set(d.querySelectorAll("path,polygon,circle"), { drawSVG: "100%" });
+      return { m: m, vb: vb, home: mini.querySelector('.el[data-el="' + m.dataset.draw + '"]') };
     }
-    if (still() || !window.ScrollTrigger) return;   // reduced motion: Ben's printed tools, as they are
-    // Ben, 30.11.2026: let the tools stand white for a moment before the botanicals arrive. So the flight is no longer
-    // scrubbed by the scroll: it plays by itself, once, after a short white hold
-    var LAND = 1.4, GAP = .35, tl = gsap.timeline({ paused: true });
-    ScrollTrigger.create({ trigger: root, start: "top 55%", once: true,
-      onEnter: function () { gsap.delayedCall(1.8, function () { tl.invalidate().restart(); }); } });
-    marks.forEach(function (M, k) {
-      var t0 = k * GAP, spin = [-28, 22, -16][k], li = M.m.closest(".pour-tool"), print = li.querySelector(".pour-print");
-      var flask = li.classList.contains("pour-flask");
-      // where the print starts: the centre of the landed botanical, in the tool's own frame
-      var cx = ((M.m.offsetLeft + M.m.offsetWidth / 2) / M.m.parentNode.offsetWidth * 100).toFixed(1) + "%",
-          cy = ((M.m.offsetTop + M.m.offsetHeight / 2) / M.m.parentNode.offsetHeight * 100).toFixed(1) + "%";
-      tl.fromTo(M.m, { autoAlpha: 0 }, { autoAlpha: 1, duration: .03, ease: "none" }, t0)
-        .to(M.home, { opacity: 0, duration: .03, ease: "none" }, t0)
-        // x and y on different curves: the piece lifts out of the bottle first, then falls onto the tool
-        .fromTo(M.m, { x: function () { return from(k).x; } }, { x: 0, duration: LAND, ease: "power1.inOut" }, t0)
-        .fromTo(M.m, { y: function () { return from(k).y; } }, { y: 0, duration: LAND, ease: "power2.in" }, t0)
-        .fromTo(M.m, { scale: function () { return from(k).scale; } }, { scale: 1, duration: LAND, ease: "power1.inOut" }, t0)
-        .to(M.m, { keyframes: { rotation: [0, spin, 0], easeEach: "sine.inOut" }, duration: LAND, ease: "none" }, t0);
-      if (flask) {
-        // the lead flower: orange in the logo, teal and mirrored on the flask; it lands on its printed place and becomes the print
-        // it turns over late in the flight, and changes colour while it is edge-on, so neither move shows a halfway state
-        tl.fromTo(M.d, { rotationY: 0 }, { rotationY: 180, transformOrigin: "50% 50%", transformPerspective: 600, duration: LAND * .4, ease: "sine.inOut", immediateRender: false }, t0 + LAND * .5)
-          .fromTo(M.m, { "--lily": "#d75227" }, { "--lily": "#054959", duration: LAND * .08, ease: "none", immediateRender: false }, t0 + LAND * .66)
-          .fromTo(print, { opacity: 0 }, { opacity: 1, duration: .18, ease: "none" }, t0 + LAND * .97);
-      } else {
-        // the print blooms out of the spot where the botanical landed
-        tl.fromTo(print, { clipPath: "circle(0% at " + cx + " " + cy + ")" }, { clipPath: "circle(120% at " + cx + " " + cy + ")", duration: .9, ease: "power2.out" }, t0 + LAND * .95);
-      }
-      tl.to(M.m, { autoAlpha: 0, duration: .2, ease: "none" }, t0 + LAND * 1.02);
+    // the mark is centred on its spot by a CSS translate (-50% -50%), which offsetLeft does not see
+    function from(M) {
+      var s = at(src), t = at(M.m), q = src.offsetWidth / VBW, w = M.m.offsetWidth || 1, h = M.m.offsetHeight || 1;
+      var x = s.x + M.vb[0] * q - (t.x - w / 2), y = s.y + M.vb[1] * q - (t.y - h / 2);
+      // phone: the kits stand one under the other, so a far one gets a shorter flight from above
+      if (y < -innerHeight * .6) { x *= .3; y = -innerHeight * .35; }
+      return { x: x, y: y, scale: M.vb[2] * q / w };
+    }
+    if (still() || !window.ScrollTrigger) { kits.forEach(function (k) { k.classList.add("is-dressed"); }); return; }
+    var LAND = 1.25;
+    kits.forEach(function (kit, k) {
+      var marks = [].slice.call(kit.querySelectorAll(".pour-mark")).map(prep), prints = kit.querySelectorAll(".kit-print");
+      var tl = gsap.timeline({ paused: true, onComplete: function () { kit.classList.add("is-dressed"); } });
+      marks.forEach(function (M, j) {
+        var t0 = j * .22, lily = M.m.dataset.draw === "21", spin = [-24, 18][j];
+        tl.set(M.m, { autoAlpha: 1 }, t0).set(M.home, { opacity: 0 }, t0)
+          .fromTo(M.m, { x: function () { return from(M).x; } }, { x: 0, duration: LAND, ease: "power1.inOut" }, t0)
+          .fromTo(M.m, { y: function () { return from(M).y; } }, { y: 0, duration: LAND, ease: "power2.in" }, t0)
+          .fromTo(M.m, { scale: function () { return from(M).scale; } }, { scale: 1, duration: LAND, ease: "power1.inOut" }, t0)
+          .to(M.m, { keyframes: { rotation: [0, spin, 0], easeEach: "sine.inOut" }, duration: LAND, ease: "none" }, t0);
+        if (lily) tl.fromTo(M.m, { "--lily": "#d75227" }, { "--lily": "#054959", duration: LAND * .3, ease: "none", immediateRender: false }, t0 + LAND * .5);
+        // the touch: the print blooms out of the spot, fast, so it reads as "suddenly dressed"
+        var p = prints[j], o = " at " + p.style.getPropertyValue("--x") + " " + p.style.getPropertyValue("--y") + ")";
+        tl.fromTo(p, { clipPath: "circle(0%" + o }, { clipPath: "circle(150%" + o, duration: .75, ease: "power3.out", immediateRender: false }, t0 + LAND * .96)
+          .to(M.m, { autoAlpha: 0, duration: .25, ease: "none" }, t0 + LAND * 1.02);
+      });
+      // a beat of white once the pair is really seen, then the flight
+      ScrollTrigger.create({ trigger: kit.querySelector(".kit-img"), start: "center 72%", once: true,
+        onEnter: function () { gsap.delayedCall(.5 + (innerWidth >= 768 ? k * .35 : 0), function () { tl.invalidate().restart(); }); } });
     });
   })();
 
@@ -525,5 +526,33 @@
       if (ok && !ok.checked) { m.className = "ft-msg err"; m.textContent = "כדי להצטרף צריך לסמן שמסכימים לקבל מיילים."; ok.setAttribute("aria-invalid", "true"); ok.focus(); return; }
       if (ok) ok.removeAttribute("aria-invalid"); m.className = "ft-msg"; m.textContent = "נרשמתם. הבקבוקים החדשים יגיעו אליכם למייל."; f.reset();
     });
+  })();
+
+  /* ---------- back to the top (Ben, 2.12.2026), with the lead flower ---------- */
+  document.querySelectorAll("[data-top]").forEach(function (b) {
+    b.addEventListener("click", function () { scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" }); var l = document.querySelector(".hd a"); if (l) setTimeout(function () { l.focus({ preventScroll: true }); }, still() ? 0 : 700); });
+  });
+
+  /* ---------- cookies (Ben, 2.12.2026): a quiet card after the age gate, and a footer link that reopens it.
+     Only the necessary ones by default; statistics and marketing only on consent ---------- */
+  (function cookies() {
+    var box = document.getElementById("cookie"); if (!box) return;
+    var opts = box.querySelector(".cookie-opts"), KEY = "benram-cookies";
+    function get() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+    function put(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} box.hidden = true; }
+    function open(full) {
+      var v = get() || {}; box.querySelectorAll("[data-ck]").forEach(function (c) { c.checked = !!v[c.dataset.ck]; });
+      opts.hidden = !full; box.hidden = false;
+    }
+    box.querySelector("[data-ck-all]").addEventListener("click", function () { put({ stats: true, ads: true }); });
+    box.querySelector("[data-ck-save]").addEventListener("click", function () {
+      var v = {}; box.querySelectorAll("[data-ck]").forEach(function (c) { v[c.dataset.ck] = !opts.hidden && c.checked; }); put(v);
+    });
+    box.querySelector("[data-ck-set]").addEventListener("click", function () { opts.hidden = false; box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; });
+    document.querySelectorAll("[data-cookies]").forEach(function (b) { b.addEventListener("click", function () { open(true); box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; }); });
+    var foot = document.querySelector(".ft-warn");
+    if (foot && "IntersectionObserver" in window) new IntersectionObserver(function (es) { box.classList.toggle("is-tucked", es[0].isIntersecting || es[0].boundingClientRect.top < 0); }).observe(foot);
+    if (get()) return;
+    (function wait() { if (doc.classList.contains("is-intro")) return setTimeout(wait, 600); setTimeout(function () { if (!get()) open(false); }, 1200); })();
   })();
 })();

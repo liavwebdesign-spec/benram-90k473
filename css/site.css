@@ -158,8 +158,6 @@ strong, b { font-weight: 500; }
    HEADER · MV:hd2 split (BENRAM in the centre) + MV:b65 mega panel, headroom
    ========================================================================== */
 .hd { position: fixed; inset-inline: 0; top: 0; z-index: 50; transition: transform .4s var(--ease); }
-.hd.is-hidden { transform: translateY(-100%); }
-.hd.is-hidden, .hd.is-hidden * { box-shadow: none !important; }
 .hd-body { background: var(--surface); transition: box-shadow .3s var(--ease); }
 .hd.is-scrolled .hd-body { box-shadow: 0 8px 24px rgba(5,40,48,.06); }
 .hd-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: var(--hdr-main); padding: 0 var(--gutter); }
@@ -301,11 +299,14 @@ main:focus { outline: none; box-shadow: none; }
 .bottle .ts { fill: none; stroke: var(--teal); stroke-width: .75px; stroke-miterlimit: 10; }
 .bottle .wm { fill: var(--teal-2); }
 .bottle .el { will-change: transform; }
-.bottle .el.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.5s ease-in-out var(--sdl, 0s) infinite alternate; }
-@keyframes sway { from { rotate: calc(var(--sa, .6) * -1deg); } to { rotate: calc(var(--sa, .6) * 1deg); } }
-.mono-art .draw.leaf-sway { animation: leafsway 3.2s ease-in-out 2.4s infinite alternate; }
-@keyframes leafsway { from { rotate: -4deg; } to { rotate: 4deg; } }
-.mono-leaf-b .draw.leaf-sway { animation-duration: 3.9s; animation-delay: 3.3s; }
+/* Ben, 2.12.2026: the logo and the flowers dance a little when they appear, then settle after a second or two */
+.bottle .el.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: dance 1.9s var(--ease) var(--sdl, 0s) 1 both; }
+@keyframes dance { 0% { rotate: 0deg; } 18% { rotate: calc(var(--sa, .6) * 4deg); } 38% { rotate: calc(var(--sa, .6) * -3deg); } 58% { rotate: calc(var(--sa, .6) * 1.6deg); } 78% { rotate: calc(var(--sa, .6) * -.6deg); } 100% { rotate: 0deg; } }
+.mono-art .draw.leaf-sway { transform-box: fill-box; transform-origin: 50% 100%; --sa: 1.6; animation: dance 2.2s var(--ease) 2.2s 1 both; }
+.mono-leaf-b .draw.leaf-sway { animation-delay: 2.6s; }
+.draw-slot svg.settle { transform-box: fill-box; transform-origin: 50% 100%; --sa: 1.3; animation: dance 1.6s var(--ease) 1 both; }
+@media (prefers-reduced-motion: reduce) { .draw-slot svg.settle { animation: none; } }
+html.a11y-still .bottle .el.sway, html.a11y-still .draw-slot svg.settle { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .bottle .el.sway, .mono-art .draw.leaf-sway { animation: none; } }
 html.a11y-still .mono-art .draw.leaf-sway { animation: none !important; }
 html.is-intro .bottle { z-index: 101; }
@@ -324,13 +325,12 @@ html.is-intro .bottle { z-index: 101; }
 .grp-txt { display: grid; gap: 6px; }
 .grp h3 { font-size: calc(clamp(20px, .6vw + .9rem, 26px) * var(--a11y-scale)); font-weight: 500; line-height: 1.25; }
 .grp span { display: block; min-height: 3em; font-size: var(--fs-micro); line-height: 1.5; color: var(--muted-strong); text-wrap: balance; } /* two lines kept for all, so the names sit on one line across the row */
-.grp-own { background: var(--teal); color: var(--on-dark); }
-.grp-own h3 { color: var(--on-dark); }
-.grp-own span { color: var(--on-dark-muted); }
+/* Ben, 2.12.2026: no teal block. The logo tile is light like the rest; only a thin teal frame and the lily mark it as his own */
+.grp-own { background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 28%, transparent); }
 @media (hover: hover) and (pointer: fine) {
   .grp:hover { translate: 0 -4px; }
   .grp:not(.grp-own):hover { background: color-mix(in srgb, var(--grp-bg, #f4f4f2) 92%, var(--ink)); }
-  .grp-own:hover { background: color-mix(in srgb, var(--teal) 86%, #000); }
+  .grp-own:hover { background: color-mix(in srgb, var(--surface) 94%, var(--teal)); }
 }
 
 /* ==========================================================================
@@ -402,8 +402,10 @@ html.is-intro .bottle { z-index: 101; }
 .route-line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
 .stops { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(48px, 5vw, 96px) var(--gap-m); margin: 0; padding: 0; list-style: none; }
 /* eight stops snake over two rows: the second row runs back, so the line turns down once and comes home */
-.stop:nth-child(5) { grid-row: 2; grid-column: 4; } .stop:nth-child(6) { grid-row: 2; grid-column: 3; }
-.stop:nth-child(7) { grid-row: 2; grid-column: 2; } .stop:nth-child(8) { grid-row: 2; grid-column: 1; }
+.stop:nth-child(1) { grid-row: 1; grid-column: 4; } .stop:nth-child(2) { grid-row: 1; grid-column: 3; }
+.stop:nth-child(3) { grid-row: 1; grid-column: 2; } .stop:nth-child(4) { grid-row: 1; grid-column: 1; }
+.stop:nth-child(5) { grid-row: 2; grid-column: 1; } .stop:nth-child(6) { grid-row: 2; grid-column: 2; }
+.stop:nth-child(7) { grid-row: 2; grid-column: 3; } .stop:nth-child(8) { grid-row: 2; grid-column: 4; }
 .stop { display: grid; grid-template-rows: clamp(120px, 10vw, 180px) 48px auto; justify-items: center; text-align: center; }
 .stop-art { width: 100%; height: 100%; padding-inline: 18%; }
 .stop-dot { align-self: center; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 7px var(--ivory), 0 0 0 8px color-mix(in srgb, var(--ink) 22%, transparent); }
@@ -428,31 +430,21 @@ html.is-intro .bottle { z-index: 101; }
 .pour-src svg { display: block; width: 100%; height: auto; overflow: visible; }
 .pour-src .t { fill: var(--teal); } .pour-src .g { fill: var(--leaf); } .pour-src .o { fill: var(--orange); }
 .pour-src .os { fill: none; stroke: var(--orange); stroke-width: .96px; } .pour-src .ts { fill: none; stroke: var(--teal); stroke-width: .75px; }
-.pour-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--gap-m); width: 100%; margin: 0; padding: 0 8vw; list-style: none; }
-.pour-tool { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.pour-img { position: relative; height: clamp(200px, 24vw, 380px); margin-bottom: 16px; }
-.pour-jigger .pour-img { height: clamp(140px, 16.4vw, 262px); }
-.pour-flask .pour-img { height: clamp(150px, 17.6vw, 280px); }
-.pour-img img { display: block; width: auto; height: 100%; mix-blend-mode: multiply; }
-/* Ben's own tools (1.10.2026). Under the print: the flask without its lily, and a faint ghost of the shaker and jigger.
-   The print itself is revealed where the botanical lands; without motion it is simply there */
-.pour-img .pour-print { position: absolute; inset: 0; }
-/* where each botanical lands, in the tool's own frame: the body of the shaker, the upper cup of the jigger, the face of the flask.
-   Physical left on purpose: the photos are not mirrored in RTL, so the spot on the metal is physical too */
-.pour-mark { position: absolute; z-index: 2; width: 46%; height: auto; mix-blend-mode: multiply; transform-origin: 0 0; visibility: hidden; }
-/* the lead flower: the logo's orange lily turns teal and mirrors in the air, as Ben printed it on the flask */
-.pour-flask .draw .o { fill: var(--lily, var(--orange)); stroke: var(--lily, var(--orange)); } .pour-flask .draw .os { stroke: var(--lily, var(--orange)); }
-.pour-shaker .pour-mark { /* qa-allow: physical */ left: 22%; top: 46%; width: 56%; }
-.pour-jigger .pour-mark { /* qa-allow: physical */ left: 30%; top: 54%; width: 40%; }
-.pour-flask .pour-mark { /* qa-allow: physical */ left: 51.65%; top: 18.47%; width: 19.7%; } /* exactly on the printed lily */
-.pour-tool h3 { font-size: calc(clamp(20px, .6vw + .9rem, 26px) * var(--a11y-scale)); font-weight: 500; line-height: 1.3; }
-.pour-tool p { max-width: 24ch; font-size: var(--fs-small); line-height: 1.6; color: var(--muted-strong); text-wrap: balance; }
+/* Ben, 2.12.2026: one row, each tool beside its box. They stand white, then the botanicals land and both get dressed at once.
+   Physical left on purpose: the photos are not mirrored in RTL */
+.kits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--gap-m); width: min(100%, 74vw); margin: 0 auto; padding: 0; list-style: none; }
+.kit { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.kit-img { position: relative; width: 100%; margin-bottom: 16px; }
+.kit-img img { display: block; width: 100%; height: auto; }
+.kit-img .kit-print { position: absolute; inset: 0; }
+.js .kit-img .kit-print { clip-path: circle(0% at var(--x) var(--y)); }
+.js .kit.is-dressed .kit-print, .a11y-still .kit-img .kit-print { clip-path: circle(150% at var(--x) var(--y)); }
+.pour-mark { position: absolute; z-index: 2; /* qa-allow: physical */ left: var(--x); top: var(--y); translate: -50% -50%; width: 12%; height: auto; transform-origin: 0 0; visibility: hidden; }
+.kit-shaker .mark-tool { width: 22%; } .kit-jigger .mark-tool { width: 20%; } .kit-flask .mark-tool { width: 12%; }
+.pour-mark .draw .o { fill: var(--lily, var(--orange)); stroke: var(--lily, var(--orange)); } .pour-mark .draw .os { stroke: var(--lily, var(--orange)); }
+.kit h3 { font-size: calc(clamp(20px, .6vw + .9rem, 26px) * var(--a11y-scale)); font-weight: 500; line-height: 1.3; }
+.kit p { max-width: 24ch; font-size: var(--fs-small); line-height: 1.6; color: var(--muted-strong); text-wrap: balance; }
 .pour-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; margin-top: clamp(40px, 4vw, 72px); }
-/* the white boxes from Ben's catalog, the lily embossed */
-.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-m); max-width: 76vw; margin: clamp(64px, 6vw, 112px) auto 0; padding: 0; list-style: none; }
-.boxes li { display: grid; justify-items: center; gap: 12px; text-align: center; }
-.boxes img { width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
-.boxes span { font-size: var(--fs-small); color: var(--muted-strong); }
 .boxes-motto { margin-top: clamp(24px, 2.4vw, 40px); text-align: center; font-family: var(--f-display); font-size: calc(clamp(24px, 1.1vw + .8rem, 36px) * var(--a11y-scale)); font-weight: 400; line-height: 1.1; color: var(--ink); letter-spacing: .02em; }
 
 /* ==========================================================================
@@ -540,6 +532,21 @@ html.is-intro .bottle { z-index: 101; }
 @media (hover: hover) and (pointer: fine) { .ft-cols a:hover, .ft-legal a:hover { color: var(--accent-text); } .ft-social a:hover { background: var(--sand); } }
 
 /* floating buttons: end side (left in RTL) */
+.hero-buy { margin: -8px 0 20px; font-size: var(--fs-small, 15px); color: var(--muted-strong); }
+.hero-buy a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ft-top { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px auto 0; padding: 8px 16px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-micro); cursor: pointer; }
+.ft-top .draw-slot { display: block; width: 40px; height: 56px; transition: translate .25s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .ft-top:hover .draw-slot { translate: 0 -6px; } .ft-top:hover { color: var(--accent-text); } }
+.ft-cookie-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.cookie { position: fixed; z-index: 90; inset-inline-end: 84px; bottom: 16px; width: min(420px, calc(100vw - 32px)); padding: 20px; background: var(--surface); color: var(--ink); border-radius: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--teal) 18%, transparent), 0 16px 40px rgba(5,40,48,.16); font-size: var(--fs-micro); line-height: 1.6; }
+.cookie p { margin: 0 0 12px; } .cookie p a { color: var(--ink); text-decoration: underline; }
+.cookie[hidden], .cookie-opts[hidden] { display: none; }
+.cookie.is-tucked { visibility: hidden; opacity: 0; }   /* B19: never over the footer's own text */
+.cookie-opts { display: grid; gap: 8px; margin-bottom: 12px; } .cookie-opts label { display: flex; gap: 8px; align-items: center; }
+.cookie-btns { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.cookie .btn { min-height: 44px; padding-block: 0; }
+.cookie .tlink { border: 0; background: none; padding: 8px 4px; font-family: inherit; cursor: pointer; }
+@media (max-width: 767px) { .cookie { inset-inline: 16px; width: auto; bottom: 84px; } }
 .fabs { position: fixed; z-index: 70; inset-inline-end: 16px; bottom: 16px; display: grid; gap: 12px; }
 .fab { display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; cursor: pointer; text-decoration: none; box-shadow: 0 10px 28px rgba(5,40,48,.22); transition: transform .18s var(--ease); }
 .fab .ic, .fab svg { width: 24px; height: 24px; }
@@ -637,8 +644,7 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
   .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .grp-own { grid-column: 1 / -1; min-height: 180px; }
   .grid3 { grid-template-columns: 1fr; max-width: 360px; --img-h: 300px; }
-  .boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .boxes span { font-size: var(--fs-micro); }
+  .kits { grid-template-columns: 1fr; max-width: 420px; gap: 40px; }
   .stops { grid-template-columns: 1fr; gap: 0; }
   .stop:nth-child(n) { grid-row: auto; grid-column: auto; }
   .stop { grid-template-columns: 32px 1fr; grid-template-rows: auto auto; column-gap: 16px; justify-items: start; text-align: start; padding-bottom: 40px; }
@@ -652,11 +658,6 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
   /* phone: the logo is the subject of the section, so it gets the size to read its lines; the three tools fill the row */
   .pour { gap: 32px; }
   .pour-src { width: clamp(200px, 60vw, 260px); }
-  .pour-tools { gap: 8px; padding: 0; }
-  .pour-tool p { display: none; }
-  .pour-img { margin-bottom: 8px; height: clamp(184px, 57vw, 240px); }
-  .pour-jigger .pour-img { height: clamp(122px, 38vw, 160px); }
-  .pour-flask .pour-img { height: clamp(128px, 40vw, 168px); }
   .ft-news { justify-items: center; text-align: center; }
   .ft-news p { margin-inline: auto; }
   .ft-form { justify-content: center; justify-self: stretch; }   /* centred items shrink-wrap to max-content and spill past the edge */
