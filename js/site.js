@@ -383,12 +383,18 @@
     if (grid) grid.innerHTML = window.BENRAM_SHELF.map(function (p, i) {
       var per = (p.price / p.ml * 100).toFixed(2), country = p.origin.split(" · ")[0];
       var ic = function (n) { return '<svg class="ic a16" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
-      var cont = /יפן/.test(country) ? "a-asia" : /צרפת|סקוטלנד|אנגליה|איטליה|ספרד|יוון|גרמניה/.test(country) ? "a-europe" : "a-world";
-      var facts = "<span>" + ic("a-volume") + p.ml + ' מ"ל</span><span>' + ic("a-abv") + p.abv + "%</span><span>" + ic(cont) + country + "</span>" + (p.kosher ? "<span>" + ic("a-kosher") + "כשר</span>" : "");
+      // Ben, 6.12.2026: same order on every card (as in the shop, _tools/build-shop.py facts_html), the country with its flag
+      var FL = { "ישראל": "il", "צרפת": "fr", "יפן": "jp", "ספרד": "es", "איטליה": "it", "סקוטלנד": "scotland", "אנגליה": "gb-eng", "יוון": "gr" };
+      var fl = Object.keys(FL).filter(function (k) { return country.indexOf(k) > -1; })[0];
+      var mark = fl ? '<svg class="flag" aria-hidden="true"><use href="#i-a-flag-' + FL[fl] + '"/></svg>' : ic("a-world");
+      var row2 = (p.kosher === true ? "<span>" + ic("a-kosher") + "כשר</span>" : p.kosher === false ? '<span class="nk">לא כשר</span>' : "") +
+        (p.kcal ? "<span>" + ic("a-cal") + p.kcal + ' קק"ל ל-100 מ"ל</span>' : "");
+      var facts = '<span class="f-row"><span>' + ic("a-volume") + p.ml + ' מ"ל</span><span>' + ic("a-abv") + p.abv + "%</span><span>" + mark + country + "</span></span>" +
+        (row2 ? '<span class="f-row">' + row2 + "</span>" : "");
       return '<article class="card reveal" style="--i:' + (i % 3) + '">' +
         '<a class="card-a" href="' + (p.href || "#picks") + '" aria-label="' + p.name + ", " + money(p.price) + '">' +
         '<div class="card-img"><span class="card-pic"><img src="' + (p.src || ((window.BENRAM_URLS && BENRAM_URLS.img) || "images/stock/") + p.img + ".webp") + '" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
-        "<h3>" + p.name + "</h3></a>" +
+        '<span class="card-by"></span><h3>' + p.name + '</h3></a><span class="card-note"></span>' +
         '<span class="card-price"><b>' + money(p.price) + '</b><small>' + money(+per) + ' ל-100 מ"ל</small></span>' +
         '<span class="card-facts ico">' + facts + "</span>" +
         '<button class="card-add" type="button" data-id="' + p.img + '" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';
@@ -485,12 +491,12 @@
       return { x: x, y: y, scale: M.vb[2] * q / w };
     }
     if (still() || !window.ScrollTrigger) { kits.forEach(function (k) { k.classList.add("is-dressed"); }); return; }
-    var LAND = 1.25;
+    var LAND = .85;   // Ben, 6.12.2026: "it takes the tools long to get dressed"
     kits.forEach(function (kit, k) {
       var marks = [].slice.call(kit.querySelectorAll(".pour-mark")).map(prep), prints = kit.querySelectorAll(".kit-print");
       var tl = gsap.timeline({ paused: true, onComplete: function () { kit.classList.add("is-dressed"); } });
       marks.forEach(function (M, j) {
-        var t0 = j * .22, lily = M.m.dataset.draw === "21", spin = [-24, 18][j];
+        var t0 = j * .12, lily = M.m.dataset.draw === "21", spin = [-24, 18][j];
         tl.set(M.m, { autoAlpha: 1 }, t0).set(M.home, { opacity: 0 }, t0)
           .fromTo(M.m, { x: function () { return from(M).x; } }, { x: 0, duration: LAND, ease: "power1.inOut" }, t0)
           .fromTo(M.m, { y: function () { return from(M).y; } }, { y: 0, duration: LAND, ease: "power2.in" }, t0)
@@ -499,12 +505,12 @@
         if (lily) tl.fromTo(M.m, { "--lily": "#d75227" }, { "--lily": "#054959", duration: LAND * .3, ease: "none", immediateRender: false }, t0 + LAND * .5);
         // the touch: the print blooms out of the spot, fast, so it reads as "suddenly dressed"
         var p = prints[j], o = " at " + p.style.getPropertyValue("--x") + " " + p.style.getPropertyValue("--y") + ")";
-        tl.fromTo(p, { clipPath: "circle(0%" + o }, { clipPath: "circle(150%" + o, duration: .75, ease: "power3.out", immediateRender: false }, t0 + LAND * .96)
+        tl.fromTo(p, { clipPath: "circle(0%" + o }, { clipPath: "circle(150%" + o, duration: .5, ease: "power3.out", immediateRender: false }, t0 + LAND * .96)
           .to(M.m, { autoAlpha: 0, duration: .25, ease: "none" }, t0 + LAND * 1.02);
       });
       // a beat of white once the pair is really seen, then the flight
-      ScrollTrigger.create({ trigger: kit.querySelector(".kit-img"), start: "center 72%", once: true,
-        onEnter: function () { gsap.delayedCall(.5 + (innerWidth >= 768 ? k * .35 : 0), function () { tl.invalidate().restart(); }); } });
+      ScrollTrigger.create({ trigger: kit.querySelector(".kit-img"), start: "top 75%", once: true,
+        onEnter: function () { gsap.delayedCall(.15 + (innerWidth >= 768 ? k * .15 : 0), function () { tl.invalidate().restart(); }); } });
     });
   })();
 

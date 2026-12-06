@@ -371,9 +371,27 @@ html.is-intro .bottle { z-index: 101; }
 .picks-more { margin-top: clamp(40px, 3.6vw, 64px); text-align: center; }
 /* the field icons on every card (volume, alcohol, continent, kosher), same set as the product page */
 .a16 { width: 16px; height: 16px; flex: none; }
-.card-facts.ico { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; white-space: normal; }
-.card-facts.ico span { display: inline-flex; align-items: center; gap: 6px; }
+/* Ben, 6.12.2026: "a uniform order in every respect... the bottle heights and the information are not continuous".
+   Always two lines in the same order (volume, alcohol, flag + country / kosher, calories); every card in a row shares
+   the same row lines (subgrid), so names, prices, facts and buttons sit on one line across the row; every bottle stands
+   at the same height on the same base line. */
+.card-facts.ico { display: grid; justify-items: center; gap: 4px; white-space: normal; }
+.card-facts.ico .f-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
+.card-facts.ico .f-row > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .card-facts.ico .ic { color: var(--ink); }
+.flag { display: inline-block; flex: none; width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); vertical-align: middle; }
+.card-facts .nk { color: var(--muted-strong); }
+.card-pic img { height: calc(var(--img-h) * .92); object-fit: contain; object-position: bottom; }
+.card-by:empty, .card-note:empty { min-height: 0; }
+@supports (grid-template-rows: subgrid) {
+  .grid3, .shop-grid { row-gap: 0; }
+  .grid3 > .card, .shop-grid > .card { grid-row: span 7; grid-template-rows: subgrid; row-gap: 8px; container-type: normal; /* a size container cannot be a subgrid */ margin-bottom: clamp(24px, 2.4vw, 48px); }
+  .grid3 > .card { margin-bottom: clamp(40px, 4vw, 64px); }
+  .card > .card-a { grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px; }
+  .card > .card-a > .card-img { margin-bottom: 8px; }
+  .card-price { align-self: start; }
+  .card-add { align-self: end; }
+}
 
 /* ==========================================================================
    BREATH · C14 monologue, the sentence inks itself word by word (MV:g48)

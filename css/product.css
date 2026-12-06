@@ -60,7 +60,8 @@
 .attrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; margin: 0; padding: 20px 0; border-block: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); list-style: none; }
 .attrs li { display: grid; grid-template-columns: 24px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
 .attrs li[hidden] { display: none; }
-.attrs .ic { grid-row: 1 / 3; color: var(--ink); }
+.attrs .ic, .attrs .flag { grid-row: 1 / 3; color: var(--ink); }
+.attrs .flag { justify-self: center; }
 .at-k { font-size: var(--fs-micro); color: var(--muted); }
 .at-v { font-size: var(--fs-small); font-weight: 500; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
 
