@@ -131,7 +131,7 @@
     setCurrent(0);
     $$(".ag", pdp).forEach(function (a) { if (a.dataset.v === d.key) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
     $("[data-agecur]").textContent = d.age ? d.label + " שנים" : d.label;
-    $("[data-sbimg]").src = d.imgs[0].t; $("[data-miniimg]").src = d.imgs[0].t;
+    $("[data-sbimg]").src = d.imgs[0].t;
     try { history.replaceState(null, "", "?v=" + d.key + location.hash); } catch (e) {}
   }
 
@@ -187,58 +187,24 @@
     if (list[i]) { e.preventDefault(); list[i].focus(); }
   });
 
-  /* ---------- the bag ---------- */
-  var cart = $("[data-cart]"), count = cart && cart.querySelector(".count"), KEY = "benram-cart", QKEY = "benram-qty", items = [], qty = {};
-  try { items = JSON.parse(sessionStorage.getItem(KEY) || "[]"); qty = JSON.parse(sessionStorage.getItem(QKEY) || "{}"); } catch (e) {}
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(items)); sessionStorage.setItem(QKEY, JSON.stringify(qty)); } catch (e) {} }
-  function badge() {
-    if (!count) return;
-    var n = items.length; count.hidden = n < 1; count.textContent = n;
-    cart.setAttribute("aria-label", "סל הקניות, " + n + " פריטים");
-  }
-  badge();
-
-  var out = $("[data-qty]"), n = 1, live = document.createElement("p");
-  live.className = "sr"; live.setAttribute("role", "status"); pdp.appendChild(live);
+  /* ---------- the bag: js/cart.js holds it; here only the quantity and the flight from the gallery ---------- */
+  var out = $("[data-qty]"), n = 1;
   function setN(v) {
     n = Math.max(1, Math.min(12, v)); out.textContent = n;
     $('[data-q="-1"]', pdp).disabled = n <= 1; $('[data-q="1"]', pdp).disabled = n >= 12;
   }
   setN(1);
   $(".qty", pdp).addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (b) setN(n + +b.dataset.q); });
-
-  var mini = $("[data-mini]"), miniT = 0, opener = null;
-  function closeMini() { mini.hidden = true; clearTimeout(miniT); if (opener && mini.contains(document.activeElement)) opener.focus(); }
   function add(btn) {
-    var id = cur.id;
-    if (items.indexOf(id) < 0) items.push(id);
-    qty[id] = (qty[id] || 0) + n; save(); badge();
-    $("[data-miniqty]").textContent = "כמות בסל: " + qty[id];
-    $("[data-minitot]").textContent = cur.price ? "סכום: " + money(cur.price * qty[id]) : "המחיר יתעדכן";
-    live.textContent = cur.name + " נוסף לסל, כמות " + qty[id];
+    if (!window.BenramCart) return;
+    var img = $$(".sl img", track)[gi] || $(".sl img", track);
+    BenramCart.add(cur.id, n, img, { open: true, from: btn });
     var span = btn.lastElementChild; btn.classList.add("is-done"); span.textContent = "נוסף לסל";
     setTimeout(function () { btn.classList.remove("is-done"); span.textContent = "הוספה לסל"; }, 1800);
-    opener = btn; mini.hidden = false;
-    clearTimeout(miniT); miniT = setTimeout(closeMini, 7000);
     setN(1);
   }
   $("[data-add]").addEventListener("click", function () { add(this); });
   $("[data-add2]").addEventListener("click", function () { add(this); });
-  $$("[data-minix]").forEach(function (b) { b.addEventListener("click", closeMini); });
-  mini.addEventListener("pointerenter", function () { clearTimeout(miniT); });
-  addEventListener("keydown", function (e) { if (e.key === "Escape" && !mini.hidden) closeMini(); });
-
-  // the cards below: the same toggle as on the home page and the shop
-  function mark(b, on) { b.classList.toggle("is-added", on); b.lastChild.textContent = on ? "בסל" : "הוספה לסל"; }
-  $$(".rel .card-add").forEach(function (b) { if (items.indexOf(b.dataset.id) > -1) mark(b, true); });
-  $$(".rel").forEach(function (sec) {
-    sec.addEventListener("click", function (e) {
-      var b = e.target.closest(".card-add"); if (!b) return;
-      var k = b.dataset.id, on = items.indexOf(k) < 0;
-      if (on) items.push(k); else { items.splice(items.indexOf(k), 1); delete qty[k]; }
-      mark(b, on); badge(); save();
-    });
-  });
 
   /* ---------- the panel that stays in reach, and the bar that takes over when it can't ---------- */
   var buy = $(".buy", pdp), buyIn = $(".buy-in", pdp), addBtn = $("[data-add]"), sbar = $("[data-sbar]"), foot = $("footer");

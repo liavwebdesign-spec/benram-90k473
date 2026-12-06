@@ -13,7 +13,7 @@
 
   // in-page links glide to their section (only on a click, so scripted scrolls stay instant)
   document.addEventListener("click", function (ev) {
-    var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if (!a || ev.defaultPrevented) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if (!a || ev.defaultPrevented || a.hasAttribute("data-cart")) return;
     var id = a.getAttribute("href").slice(1); if (!id) return; var t = document.getElementById(id); if (!t) return;
     ev.preventDefault();
     t.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
@@ -387,25 +387,13 @@
       var facts = "<span>" + ic("a-volume") + p.ml + ' מ"ל</span><span>' + ic("a-abv") + p.abv + "%</span><span>" + ic(cont) + country + "</span>" + (p.kosher ? "<span>" + ic("a-kosher") + "כשר</span>" : "");
       return '<article class="card reveal" style="--i:' + (i % 3) + '">' +
         '<a class="card-a" href="' + (p.href || "#picks") + '" aria-label="' + p.name + ", " + money(p.price) + '">' +
-        '<div class="card-img"><span class="card-pic"><img src="images/stock/' + p.img + '.webp" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
+        '<div class="card-img"><span class="card-pic"><img src="' + (p.src || ((window.BENRAM_URLS && BENRAM_URLS.img) || "images/stock/") + p.img + ".webp") + '" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
         "<h3>" + p.name + "</h3></a>" +
         '<span class="card-price"><b>' + money(p.price) + '</b><small>' + money(+per) + ' ל-100 מ"ל</small></span>' +
         '<span class="card-facts ico">' + facts + "</span>" +
         '<button class="card-add" type="button" data-id="' + p.img + '" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';
     }).join("");
-    function key(b) { return b.getAttribute("data-id"); }
-    function mark(b, on) { b.classList.toggle("is-added", on); b.lastChild.textContent = on ? "בסל" : "הוספה לסל"; }
-    function total() { var n = items.length; count.hidden = n < 1; count.textContent = n; cart.setAttribute("aria-label", "סל הקניות, " + n + " פריטים"); }
-    var box = grid || shop;
-    box.querySelectorAll(".card-add").forEach(function (b) { if (items.indexOf(key(b)) > -1) mark(b, true); });
-    total();
-    box.addEventListener("click", function (e) {
-      var b = e.target.closest(".card-add"); if (!b) return;
-      var k = key(b), on = items.indexOf(k) < 0;
-      if (on) items.push(k); else items.splice(items.indexOf(k), 1);
-      mark(b, on); total();
-      try { sessionStorage.setItem(KEY, JSON.stringify(items)); } catch (e2) {}
-    });
+    // adding, the badge and the bag itself: js/cart.js (shared by every page)
   })();
 
   /* ---------- the sentence inks itself, word by word (MV:g48) ---------- */
@@ -553,7 +541,7 @@
     var box = document.getElementById("cookie"); if (!box) return;
     var opts = box.querySelector(".cookie-opts"), KEY = "benram-cookies";
     function get() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
-    function put(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} box.hidden = true; }
+    function put(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} box.hidden = true; delete box.dataset.asked; }
     function open(full) {
       var v = get() || {}; box.querySelectorAll("[data-ck]").forEach(function (c) { c.checked = !!v[c.dataset.ck]; });
       opts.hidden = !full; box.hidden = false;
@@ -563,9 +551,12 @@
       var v = {}; box.querySelectorAll("[data-ck]").forEach(function (c) { v[c.dataset.ck] = !opts.hidden && c.checked; }); put(v);
     });
     box.querySelector("[data-ck-set]").addEventListener("click", function () { opts.hidden = false; box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; });
-    document.querySelectorAll("[data-cookies]").forEach(function (b) { b.addEventListener("click", function () { open(true); box.classList.remove("is-tucked"); box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; }); });
+    document.querySelectorAll("[data-cookies]").forEach(function (b) { b.addEventListener("click", function () { open(true); box.dataset.asked = "1"; box.classList.remove("is-tucked"); box.querySelector("[data-ck-save]").textContent = "שמירת הבחירה"; }); });
     var foot = document.querySelector("footer.ft");
-    if (foot && "IntersectionObserver" in window) new IntersectionObserver(function (es) { box.classList.toggle("is-tucked", es[0].isIntersecting || es[0].boundingClientRect.top < 0); }).observe(foot);
+    // tucked whenever any of the footer is on screen; measured on every scroll and resize too, so a jump straight to the
+    // bottom (a short page, a link to the footer) never shows the card over the credit line for a frame
+    function tuck() { if (foot && !box.dataset.asked) box.classList.toggle("is-tucked", foot.getBoundingClientRect().top < innerHeight); }
+    if (foot) { tuck(); addEventListener("scroll", tuck, { passive: true }); addEventListener("resize", tuck); if ("ResizeObserver" in window) new ResizeObserver(tuck).observe(document.body); }
     if (get()) return;
     (function wait() { if (doc.classList.contains("is-intro")) return setTimeout(wait, 600); setTimeout(function () { if (!get()) open(false); }, 1200); })();
   })();

@@ -87,6 +87,7 @@
 .word-art { display: block; width: 72px; height: 96px; }
 .word h2, .origin h2, .more h2, .rel h2 { font-family: var(--f-display); font-size: var(--fs-h2); font-weight: 200; line-height: 1.04; color: var(--ink); }
 .ph { margin: 0; padding: 24px 28px; border: 1px dashed color-mix(in srgb, var(--ink) 34%, transparent); border-radius: var(--r-card); font-size: var(--fs-lead); line-height: 1.6; color: var(--muted-strong); }
+.word-p { margin: 0; font-size: var(--fs-lead); line-height: 1.6; color: var(--ink); }
 .ph span, .ph-in { display: inline-block; font-size: var(--fs-micro); font-weight: 500; color: var(--accent-text); }
 
 /* ---------- where it comes from ---------- */
