@@ -2,7 +2,7 @@
    originals in _brand/from-ben-2026-12-01. Prices are not known yet, so every price is marked "מחיר לדוגמה"
    on the card. Kosher where Ben's file says so (Seven Crofts, Reviseur VSOP kosher). */
 window.BENRAM_SHELF = [
-  { img: "pick-gin",    w: 276, h: 1100, origin: "סקוטלנד · אולפול",  name: "ג'ין סבן קרופטס",          ml: 700, abv: 43, price: 249, kosher: true },
-  { img: "pick-cognac", w: 577, h: 900,  origin: "צרפת · פטיט שמפאן", name: "קוניאק רביזייר V.S.O.P",   ml: 700, abv: 40, price: 329, kosher: true },
-  { img: "pick-kujira", w: 340, h: 378,  origin: "יפן · אוקינאווה",   name: "וויסקי קוג'ירה 10 שנים",   ml: 700, abv: 43, price: 389, href: "product.html?v=k10" }
+  { img: "pick-gin",    w: 276, h: 1100, origin: "סקוטלנד · אולפול",  name: "ג'ין סבן קרופטס",          ml: 700, abv: 43, price: 197, kosher: true },
+  { img: "pick-cognac", w: 577, h: 900,  origin: "צרפת · פטיט שמפאן", name: "קוניאק רביזייר V.S.O.P",   ml: 700, abv: 40, price: 259, kosher: true },
+  { img: "pick-kujira", w: 340, h: 378,  origin: "יפן · אוקינאווה",   name: "וויסקי קוג'ירה 10 שנים",   ml: 700, abv: 43, price: 665, href: "product.html?v=k10" }
 ];

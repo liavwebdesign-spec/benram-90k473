@@ -9,7 +9,7 @@
   var still = function () { return reduced.matches || doc.classList.contains("a11y-still"); };
   var wide = matchMedia("(min-width: 1024px)"), fine = matchMedia("(hover: hover) and (pointer: fine)");
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
-  var money = function (v) { return v.toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ₪"; };
+  var money = function (v) { return v.toLocaleString("he-IL", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " ₪"; };
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); };
   var byKey = function (k) { for (var i = 0; i < DATA.items.length; i++) if (DATA.items[i].key === k) return DATA.items[i]; return null; };
   var hdr = function () { return parseFloat(getComputedStyle(doc).getPropertyValue("--hdr")) || 0; };
@@ -115,7 +115,7 @@
     if (d.price) {
       pr.textContent = money(d.price); pr.classList.remove("tbd");
       per.hidden = false; per.textContent = money(d.per) + ' ל-100 מ"ל';
-      note.hidden = false; note.textContent = 'מחיר לדוגמה, כולל מע"מ';
+      note.hidden = false; note.textContent = 'כולל מע"מ';
     } else {
       pr.textContent = "המחיר יתעדכן"; pr.classList.add("tbd"); per.hidden = true; note.hidden = true;
     }
@@ -214,7 +214,7 @@
     if (items.indexOf(id) < 0) items.push(id);
     qty[id] = (qty[id] || 0) + n; save(); badge();
     $("[data-miniqty]").textContent = "כמות בסל: " + qty[id];
-    $("[data-minitot]").textContent = cur.price ? "סכום לדוגמה: " + money(cur.price * qty[id]) : "המחיר יתעדכן";
+    $("[data-minitot]").textContent = cur.price ? "סכום: " + money(cur.price * qty[id]) : "המחיר יתעדכן";
     live.textContent = cur.name + " נוסף לסל, כמות " + qty[id];
     var span = btn.lastElementChild; btn.classList.add("is-done"); span.textContent = "נוסף לסל";
     setTimeout(function () { btn.classList.remove("is-done"); span.textContent = "הוספה לסל"; }, 1800);

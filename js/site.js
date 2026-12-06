@@ -379,7 +379,7 @@
     var grid = document.querySelector("[data-grid]"), shop = document.querySelector("[data-shop]"), cart = document.querySelector("[data-cart]"); if (!(grid || shop) || !cart) return;
     var count = cart.querySelector(".count"), KEY = "benram-cart", items = [];
     try { items = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) {}
-    var money = function (v) { return v.toLocaleString("he-IL", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ₪"; };
+    var money = function (v) { return v.toLocaleString("he-IL", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " ₪"; };
     if (grid) grid.innerHTML = window.BENRAM_SHELF.map(function (p, i) {
       var per = (p.price / p.ml * 100).toFixed(2), country = p.origin.split(" · ")[0];
       var ic = function (n) { return '<svg class="ic a16" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
@@ -389,7 +389,7 @@
         '<a class="card-a" href="' + (p.href || "#picks") + '" aria-label="' + p.name + ", " + money(p.price) + '">' +
         '<div class="card-img"><span class="card-pic"><img src="images/stock/' + p.img + '.webp" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
         "<h3>" + p.name + "</h3></a>" +
-        '<span class="card-price"><b>' + money(p.price) + '</b><small>מחיר לדוגמה · ' + money(+per) + ' ל-100 מ"ל</small></span>' +
+        '<span class="card-price"><b>' + money(p.price) + '</b><small>' + money(+per) + ' ל-100 מ"ל</small></span>' +
         '<span class="card-facts ico">' + facts + "</span>" +
         '<button class="card-add" type="button" data-id="' + p.img + '" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';
     }).join("");
