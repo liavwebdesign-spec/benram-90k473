@@ -387,14 +387,15 @@
       var FL = { "ישראל": "il", "צרפת": "fr", "יפן": "jp", "ספרד": "es", "איטליה": "it", "סקוטלנד": "scotland", "אנגליה": "gb-eng", "יוון": "gr" };
       var fl = Object.keys(FL).filter(function (k) { return country.indexOf(k) > -1; })[0];
       var mark = fl ? '<svg class="flag" aria-hidden="true"><use href="#i-a-flag-' + FL[fl] + '"/></svg>' : ic("a-world");
-      var row2 = (p.kosher === true ? "<span>" + ic("a-kosher") + "כשר</span>" : p.kosher === false ? '<span class="nk">לא כשר</span>' : "") +
-        (p.kcal ? "<span>" + ic("a-cal") + p.kcal + ' קק"ל ל-100 מ"ל</span>' : "");
-      var facts = '<span class="f-row"><span>' + ic("a-volume") + p.ml + ' מ"ל</span><span>' + ic("a-abv") + p.abv + "%</span><span>" + mark + country + "</span></span>" +
+      // Ben, 7.12.2026: kosher right under the name (always there, empty when unknown), no % icon
+      var kos = '<span class="card-kosher">' + (p.kosher === true ? "<b>" + ic("a-kosher") + "כשר</b>" : p.kosher === false ? '<span class="nk">לא כשר</span>' : "") + "</span>";
+      var row2 = (p.kcal ? "<span>" + ic("a-cal") + p.kcal + ' קק"ל ל-100 מ"ל</span>' : "");
+      var facts = '<span class="f-row"><span>' + ic("a-volume") + p.ml + ' מ"ל</span><span>' + p.abv + "%</span><span>" + mark + country + "</span></span>" +
         (row2 ? '<span class="f-row">' + row2 + "</span>" : "");
       return '<article class="card reveal" style="--i:' + (i % 3) + '">' +
         '<a class="card-a" href="' + (p.href || "#picks") + '" aria-label="' + p.name + ", " + money(p.price) + '">' +
         '<div class="card-img"><span class="card-pic"><img src="' + (p.src || ((window.BENRAM_URLS && BENRAM_URLS.img) || "images/stock/") + p.img + ".webp") + '" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
-        '<span class="card-by"></span><h3>' + p.name + '</h3></a><span class="card-note"></span>' +
+        '<span class="card-by"></span><h3>' + p.name + '</h3></a>' + kos + '<span class="card-note"></span>' +
         '<span class="card-price"><b>' + money(p.price) + '</b><small>' + money(+per) + ' ל-100 מ"ל</small></span>' +
         '<span class="card-facts ico">' + facts + "</span>" +
         '<button class="card-add" type="button" data-id="' + p.img + '" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';

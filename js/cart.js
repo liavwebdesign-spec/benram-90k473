@@ -262,7 +262,7 @@
     }
     if (cartBtn && e.target.closest("[data-cart]")) { e.preventDefault(); if (onCheckout) { var s = document.querySelector("[data-osum]"); if (s) s.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" }); } else setOpen(true, cartBtn); }
   });
-  if (cartBtn) { cartBtn.setAttribute("aria-haspopup", "dialog"); cartBtn.setAttribute("aria-controls", "bag"); cartBtn.setAttribute("aria-expanded", "false"); }
+  if (cartBtn && !onCheckout) { cartBtn.setAttribute("aria-haspopup", "dialog"); cartBtn.setAttribute("aria-controls", "bag"); cartBtn.setAttribute("aria-expanded", "false"); }
   subs.push(markAll);
   // the bag of another tab (or the back button after a checkout)
   addEventListener("pageshow", function (e) {

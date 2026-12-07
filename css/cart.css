@@ -32,7 +32,7 @@ html.bag-on { overflow: hidden; }
 .bag-pic img { max-width: 64%; max-height: 84%; width: auto; height: auto; object-fit: contain; }
 .bag-info { display: grid; gap: 4px; min-width: 0; }
 .bag-name { font-size: var(--fs-small); font-weight: 500; line-height: 1.4; color: var(--ink); text-decoration: none; }
-a.bag-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+a.bag-name:hover { text-decoration: none; }
 .bag-name small { display: block; font-size: var(--fs-micro); font-weight: 400; color: var(--muted); }
 .bag-meta { font-size: var(--fs-micro); color: var(--muted); }
 .bag-ctl { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
@@ -41,7 +41,7 @@ a.bag-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bag-qty button:hover:not(:disabled) { background: var(--ivory); }
 .bag-qty button:disabled { opacity: .35; cursor: default; }
 .bag-qty output { min-width: 24px; text-align: center; font-family: var(--f-latin); font-size: var(--fs-small); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-.bag-rm { min-height: 40px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: var(--fs-micro); color: var(--muted-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bag-rm { min-height: 40px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: var(--fs-micro); color: var(--muted-strong); text-decoration: none; cursor: pointer; }
 .bag-rm:hover { color: var(--accent-text); }
 .bag-price { font-size: var(--fs-small); font-weight: 500; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tbd { font-size: var(--fs-micro); font-weight: 400; color: var(--muted); white-space: normal; }
@@ -61,7 +61,7 @@ a.bag-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bag-sum .bag-tot dt, .bag-sum .bag-tot dd { font-size: calc(19px * var(--a11y-scale)); font-weight: 500; color: var(--ink); }
 .bag-open { margin: 0; font-size: var(--fs-micro); color: var(--muted-strong); }
 .bag-go { width: 100%; }
-.bag-more { min-height: 44px; border: 0; background: none; font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.bag-more { min-height: 44px; border: 0; background: none; font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer; }
 .bag-legal { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: var(--fs-micro); line-height: 1.5; color: var(--muted); }
 .bag-legal .ic { margin-top: 2px; color: var(--ink); }
 
@@ -130,7 +130,7 @@ html.a11y-still .card-add.is-pop { animation: none; }
 
 .chk { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; font-size: var(--fs-small); line-height: 1.55; color: var(--text); cursor: pointer; }
 .chk input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
-.chk a { color: var(--ink); text-underline-offset: 3px; }
+.chk a { color: var(--ink); }
 .chk small { color: var(--muted); }
 .chk.bad { color: var(--accent-text); }
 .co-legal { display: grid; gap: 14px; }
@@ -155,7 +155,7 @@ html.a11y-still .card-add.is-pop { animation: none; }
 .osum { position: sticky; top: calc(var(--hdr) + 24px); display: grid; gap: 0; border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
 .osum-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px var(--pad-card) 16px; }
 .osum-head h2 { margin: 0; font-family: var(--f-display); font-size: clamp(28px, 2vw, 36px); font-weight: 200; line-height: 1; color: var(--ink); }
-.osum-head a { font-size: var(--fs-micro); color: var(--ink); text-underline-offset: 3px; }
+.osum-head a { font-size: var(--fs-micro); color: var(--ink); }
 .osum-list { margin: 0; padding: 4px var(--pad-card); list-style: none; max-height: 44vh; overflow: auto; }
 .osum-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--sand); }
 .osum-row:last-child { border-bottom: 0; }
@@ -166,7 +166,7 @@ html.a11y-still .card-add.is-pop { animation: none; }
 .osum-row small { font-size: var(--fs-micro); color: var(--muted); }
 .osum-row > span:last-child { font-size: var(--fs-small); font-weight: 500; color: var(--ink); white-space: nowrap; }
 .osum-coupon { padding: 12px var(--pad-card); }
-.osum-coupon summary { display: inline-flex; min-height: 44px; align-items: center; font-size: var(--fs-small); font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.osum-coupon summary { display: inline-flex; min-height: 44px; align-items: center; font-size: var(--fs-small); font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer; list-style: none; }
 .osum-coupon summary::-webkit-details-marker { display: none; }
 .osum-coupon form { display: flex; gap: 8px; padding: 4px 0 8px; }
 .osum-coupon input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: var(--r-control); font: inherit; font-size: 16px; }
@@ -220,14 +220,14 @@ html.a11y-still .card-add.is-pop { animation: none; }
 .co-note { display: flex; gap: 8px; align-items: flex-start; }
 .co-note .ic { flex: none; margin-top: 3px; color: var(--ink); }
 .co-biz { padding-top: 4px; }
-.co-biz summary { display: inline-flex; min-height: 44px; align-items: center; font-size: var(--fs-small); font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.co-biz summary { display: inline-flex; min-height: 44px; align-items: center; font-size: var(--fs-small); font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer; list-style: none; }
 .co-biz summary::-webkit-details-marker { display: none; }
 .co-biz .co-grid { padding-top: 8px; }
 .chk .err { display: none; margin-top: 4px; font-size: var(--fs-micro); color: var(--accent-text); }
 .chk.bad .err { display: block; }
 .chk.bad input { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .co-pay { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
-.osum-edit { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-micro); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.osum-edit { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-micro); color: var(--ink); text-decoration: none; cursor: pointer; }
 .osum-edit:hover { color: var(--accent-text); }
 .bag-tot dt small { display: block; font-size: var(--fs-micro); font-weight: 400; color: var(--muted); }
 .co-empty-art { position: relative; width: 96px; height: 132px; }
@@ -236,6 +236,6 @@ html.a11y-still .card-add.is-pop { animation: none; }
 .ty-no span { color: var(--muted); }
 .ty-sum .osum-list { max-height: none; }
 .ty-sum .bag-sum { padding: 16px var(--pad-card) 20px; background: var(--surface); }
-.ty-card a { color: var(--ink); text-underline-offset: 3px; }
+.ty-card a { color: var(--ink); }
 /* hidden wins over the display of every block in these pages */
 .co [hidden], .ty [hidden], .bag [hidden] { display: none !important; }
