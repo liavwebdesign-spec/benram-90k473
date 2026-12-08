@@ -39,7 +39,7 @@
   --on-dark-muted: #dbe3e1;
 
   --btn-soft: #b0563b;      /* Ben 7.12: the hero button, a calmer terracotta, 4.9:1 under white */
-  --btn-solid: #bd4521;     /* the logo orange deepened to 5:1 under white text */
+  --btn-solid: #b0563b;     /* Ben 8.12: every orange button in the calmer terracotta of the hero (4.9:1 under white) */
   --accent-text: #b4411e;
   --tint-12: color-mix(in srgb, var(--orange) 12%, #fff);
   --focus: 0 0 0 3px color-mix(in srgb, var(--orange) 45%, transparent);
@@ -655,10 +655,11 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
 @media (max-width: 1279px) {
   .fab-wa { display: none; }
   /* phone, tablet and small laptop: the button becomes a tab inside the side margin, so it never rides on running text */
-  .fabs { bottom: 96px; inset-inline-end: 0; }
+  .fabs { bottom: 96px; inset-inline-start: 0; inset-inline-end: auto; }   /* right edge in Hebrew; the rounded side faces the page */
   .fab-a11y { width: 24px; height: 48px; border-radius: 12px 0 0 12px; box-shadow: 0 6px 18px rgba(5,40,48,.22); }
   .fab-a11y svg { width: 16px; height: 16px; }
 }
+@media (min-width: 768px) and (max-width: 1279px) { .a11y-panel { inset-inline-start: 36px; inset-inline-end: auto; } }
 @media (max-width: 767px) {
   .tlink { padding-block: 12px; }
   .mono { padding-top: calc(var(--sec) + 96px); }
@@ -747,7 +748,8 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
 .shop-search input { width: 100%; min-height: 48px; padding: 0 24px; border: 1px solid color-mix(in srgb, var(--teal) 28%, transparent); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; text-align: center; }
 .shop-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .shop-chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ivory); color: var(--ink); text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .shop-chips a:hover { background: var(--sand); } }
+.shop-chips a[aria-current="true"] { background: var(--teal); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .shop-chips a[aria-current="false"]:hover { background: var(--sand); } }
 .shop-sec { padding-block: clamp(40px, 4.5vw, 72px); }
 .shop-sec[hidden], .shop-sec .card[hidden] { display: none; }
 .wine-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

@@ -1,11 +1,12 @@
 /* BENRAM · the bag. One store for every page (home, shop, product, checkout), the side drawer, and the bottle that flies
    into the bag (MV:b74: a clone of the photo rides a soft arc to the bag in the header, the bag answers with a short
    sway, the number rolls up). Ids are the image stems; names and prices come from js/catalog.js (built from the table).
-   Shipping terms are not known yet (Ben): SHIP below is a sample and says so on screen. */
+   Shipping (Ben, 8.12.2026): 35 ₪, free from 6 bottles in the bag (the "בהשראת הלוגו" tools are not bottles). */
 (function () {
   "use strict";
   var C = window.BENRAM_CATALOG || {}, KEY = "benram-cart", QKEY = "benram-qty", MAXQ = 12;
-  var SHIP = window.BENRAM_SHIP || { fee: 35, free: 400, sample: true };
+  var SHIP = window.BENRAM_SHIP || { fee: 35, qty: 6 };
+  var NOTBOTTLE = "בהשראת הלוגו";
   // where the pages live: the static sketch by default, WordPress passes its own (theme benram, functions.php)
   var U = window.BENRAM_URLS || { shop: "shop.html", checkout: "checkout.html", img: "images/stock/" };
   var doc = document.documentElement, rm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,12 +23,13 @@
   Object.keys(qty).forEach(function (id) { if (items.indexOf(id) < 0) delete qty[id]; });
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(items)); sessionStorage.setItem(QKEY, JSON.stringify(qty)); } catch (e) {} }
   function units() { return items.reduce(function (a, id) { return a + qty[id]; }, 0); }
+  function bottles() { return items.reduce(function (a, id) { return a + (C[id].g === NOTBOTTLE ? 0 : qty[id]); }, 0); }
   function lines() { return items.map(function (id) { var p = C[id]; return { id: id, item: p, q: qty[id], sum: p.p ? p.p * qty[id] : null }; }); }
   function totals() {
     var sub = 0, open = 0;
     items.forEach(function (id) { if (C[id].p) sub += C[id].p * qty[id]; else open++; });
-    var ship = !items.length ? 0 : sub >= SHIP.free ? 0 : SHIP.fee;
-    return { sub: sub, open: open, ship: ship, left: Math.max(0, SHIP.free - sub), total: sub + ship, units: units() };
+    var b = bottles(), ship = !items.length ? 0 : b >= SHIP.qty ? 0 : SHIP.fee;
+    return { sub: sub, open: open, ship: ship, left: Math.max(0, SHIP.qty - b), bottles: b, total: sub + ship, units: units() };
   }
   function changed(how) { save(); subs.forEach(function (f) { f(how); }); }
   function set(id, n) {
@@ -106,15 +108,15 @@
     bag.querySelector(".bag-empty").hidden = !!n;
     bag.querySelector(".bag-foot").hidden = !n;
     var ship = bag.querySelector(".bag-ship");
-    ship.hidden = !n || !T.sub;
-    if (T.sub) {
-      ship.querySelector(".bag-ship-t").innerHTML = T.left ? "עוד <b>" + money(T.left) + "</b> ומקבלים משלוח חינם" : "<b>המשלוח עליי.</b> מגיע אליכם בחינם";
-      ship.querySelector(".bag-bar i").style.transform = "scaleX(" + Math.min(1, T.sub / SHIP.free) + ")";
+    ship.hidden = !n || !T.bottles;
+    if (T.bottles) {
+      ship.querySelector(".bag-ship-t").innerHTML = T.left ? "עוד <b>" + (T.left === 1 ? "בקבוק אחד" : T.left + " בקבוקים") + "</b> ומקבלים משלוח חינם" : "<b>המשלוח עליי.</b> מגיע אליכם בחינם";
+      ship.querySelector(".bag-bar i").style.transform = "scaleX(" + Math.min(1, T.bottles / SHIP.qty) + ")";
       ship.classList.toggle("is-free", !T.left);
     }
     bag.querySelector("[data-bsub]").textContent = money(T.sub);
     bag.querySelector("[data-bship]").textContent = T.ship ? money(T.ship) : "חינם";
-    bag.querySelector("[data-bshipnote]").textContent = SHIP.sample ? "תנאי המשלוח לדוגמה" : "";
+    bag.querySelector("[data-bshipnote]").textContent = "";
     bag.querySelector("[data-btot]").textContent = money(T.total);
     var op = bag.querySelector("[data-bopen]");
     op.hidden = !T.open;

@@ -11,7 +11,7 @@
   document.body.appendChild(live);
   function say(t) { live.textContent = ""; requestAnimationFrame(function () { live.textContent = t; }); }
 
-  /* ---------- dates: business days are Sunday to Thursday (sample window until Ben sends his terms) ---------- */
+  /* ---------- dates: business days are Sunday to Thursday (Ben, 8.12.2026: 2 to 4 business days) ---------- */
   var DAY = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
   function addWork(d, n) { d = new Date(d); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() < 5) n--; } return d; }
   function fmt(d) { return "יום " + DAY[d.getDay()] + ", " + d.getDate() + "." + (d.getMonth() + 1); }
@@ -48,7 +48,7 @@
       : "אישור עם כל הפרטים נשלח אליכם למייל. אני אורז ושולח, והשליח יתקשר לפני שהוא מגיע.";
     $("[data-tyno]").innerHTML = "מספר הזמנה <b dir=\"ltr\">" + esc(o.no) + "</b>" + (o.real ? "" : " <span>(לדוגמה)</span>");
     $("[data-tyeta-t]").textContent = o.ship === "pickup" ? "מתי אפשר לאסוף" : "מתי זה מגיע";
-    $("[data-tyeta]").textContent = o.ship === "pickup" ? "מיום העסקים הבא, בתיאום טלפוני מראש." : o.eta + " (לדוגמה, עד שיגיעו תנאי המשלוח).";
+    $("[data-tyeta]").textContent = o.ship === "pickup" ? "מיום העסקים הבא, בתיאום טלפוני מראש." : o.eta + ".";
     $("[data-olist]", ty).innerHTML = o.lines.map(rowHTML).join("");
     sums(o.totals, o.fee, ty, o.ship === "pickup");
     // the conversion fires once per order, not again on refresh or back
@@ -68,7 +68,7 @@
   var fail = /[?&]fail/.test(location.search);
   var KEY = "benram-co";
 
-  $("[data-eta-home]").textContent = "מגיע " + eta() + " (לדוגמה)";
+  $("[data-eta-home]").textContent = "מגיע " + eta();
   $("[data-eta-pick]").textContent = "מיום העסקים הבא, בתיאום טלפוני";
 
   function method() { var r = $('input[name="ship"]:checked', form); return r ? r.value : "home"; }
@@ -83,9 +83,9 @@
     $("[data-olist]").innerHTML = L.map(rowHTML).join("");
     var f = fee(T);
     sums(T, f, osum, method() === "pickup");
-    $("[data-oshipnote]").textContent = method() === "pickup" ? "" : B.ship.sample ? "תנאי המשלוח לדוגמה" : "";
+    $("[data-oshipnote]").textContent = method() === "pickup" ? "" : "";
     $("[data-ship-fee]").textContent = T.ship ? B.money(T.ship) : "חינם";
-    $("[data-trust-ship]").textContent = T.left ? "משלוח חינם מעל " + B.money(B.ship.free) : "המשלוח עליי";
+    $("[data-trust-ship]").textContent = T.left ? "משלוח חינם מ-" + B.ship.qty + " בקבוקים" : "המשלוח עליי";
     var open = L.filter(function (l) { return l.sum == null; }).length, op = $("[data-oopen]");
     op.hidden = !open;
     if (open) op.textContent = (open === 1 ? "מוצר אחד עדיין בלי מחיר" : open + " מוצרים עדיין בלי מחיר") + ". אעדכן אתכם בטלפון לפני החיוב.";
