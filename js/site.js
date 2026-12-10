@@ -515,6 +515,19 @@
     });
   })();
 
+  /* ---------- the BENRAM box clip: plays once on view, pauses off view; the toolbar's stop-motion switch stops it (WCAG 2.2.2) ---------- */
+  (function gift() {
+    var v = document.querySelector(".gift-vid"), held = false; if (!v) return;
+    if (still() || !("IntersectionObserver" in window)) { v.poster = v.dataset.still; return; }
+    new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (x.isIntersecting) { if (!held && !v.ended) { v.preload = "auto"; v.play().catch(function () {}); } }
+        else if (!v.paused) v.pause();
+      });
+    }, { threshold: .6 }).observe(v);
+    document.addEventListener("a11y:still", function (e) { if (e.detail) { held = true; v.pause(); v.poster = v.dataset.still; } });
+  })();
+
   /* ---------- reveal base layer ---------- */
   (function revealAll() {
     var els = document.querySelectorAll(".reveal:not(.is-in)");

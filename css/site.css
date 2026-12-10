@@ -475,6 +475,12 @@ html.is-intro .bottle { z-index: 101; }
 .pour-mark .draw .o { fill: var(--lily, var(--orange)); stroke: var(--lily, var(--orange)); } .pour-mark .draw .os { stroke: var(--lily, var(--orange)); }
 .kit h3 { font-size: calc(clamp(20px, .6vw + .9rem, 26px) * var(--a11y-scale)); font-weight: 500; line-height: 1.3; }
 .kit p { max-width: 24ch; font-size: var(--fs-small); line-height: 1.6; color: var(--muted-strong); text-wrap: balance; }
+/* Ben, 9.12.2026: the white BENRAM box, his 3D clip. Plays once when it enters, sits on the section white (background lifted to 255 in ffmpeg) */
+.gift { display: grid; justify-items: center; gap: 8px; margin: clamp(48px, 5vw, 96px) auto 0; text-align: center; }
+.gift-media { position: relative; width: min(100%, 520px); }
+.gift-vid { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff; }
+.gift h3 { font-size: calc(clamp(20px, .6vw + .9rem, 26px) * var(--a11y-scale)); font-weight: 500; line-height: 1.3; }
+.gift p { max-width: 32ch; font-size: var(--fs-small); line-height: 1.6; color: var(--muted-strong); text-wrap: balance; }
 .pour-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; margin-top: clamp(40px, 4vw, 72px); }
 .boxes-motto { margin-top: clamp(24px, 2.4vw, 40px); text-align: center; font-family: var(--f-display); font-size: calc(clamp(24px, 1.1vw + .8rem, 36px) * var(--a11y-scale)); font-weight: 400; line-height: 1.1; color: var(--ink); letter-spacing: .02em; }
 

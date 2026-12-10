@@ -9,7 +9,7 @@
 <link rel="icon" href="images/brand/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/HammerPro-200100.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/GoogleSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=57eefa27">
+<link rel="stylesheet" href="css/site.css?v=9cc3ab5c">
 <link rel="stylesheet" href="css/cart.css?v=d7d0d8fc">
 <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -280,7 +280,7 @@
 <script src="vendor/ScrollTrigger.min.js?v=00a3e5c7"></script>
 <script src="vendor/DrawSVGPlugin.min.js?v=def62e0d"></script>
 <script src="js/logo.js?v=974d52c2"></script>
-<script src="js/site.js?v=9e3fba16"></script>
+<script src="js/site.js?v=10262ba0"></script>
 <script src="js/catalog.js?v=9c8a1584"></script>
 <script src="js/cart.js?v=1ed28703"></script>
 <script src="js/search.js?v=23f95774"></script>
@@ -327,8 +327,14 @@
   document.querySelectorAll(".wine-pick button").forEach(function (b) {
     b.addEventListener("click", function () { b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); run(); });
   });
-  // a category link while a search is on: clear the search first, so the target exists
-  document.addEventListener("click", function (ev) { var a = ev.target.closest('a[href^="#"]'); if (a && q.value && a.getAttribute("href") !== "#search" && !a.dataset.hasOwnProperty("g")) { q.value = ""; run(); } }, true);
+  // a category link on this page (menu, drawer, footer): site.js only scrolls to it, so open its group
+  // and clear the search first, or the target stays hidden and the link does nothing (Ben, 10.12.2026)
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest('a[href^="#"]'); if (!a || a.hasAttribute("data-g") || a.getAttribute("href") === "#search") return;
+    var el = document.getElementById(a.getAttribute("href").slice(1)), sec = el && (el.classList.contains("shop-sec") ? el : el.closest(".shop-sec"));
+    if (!sec && !q.value) return;
+    q.value = ""; if (sec) pick(sec.id); run();
+  }, true);
   // the header search sends its words here (?q=): fill the field and filter (Liav 7.12.2026)
   var q0 = new URLSearchParams(location.search).get("q");
   if (q0) { q.value = q0; run(); }
