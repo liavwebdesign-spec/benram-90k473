@@ -272,7 +272,7 @@
       e.preventDefault();
       var id = b.dataset.id;
       if (items.indexOf(id) > -1) { setOpen(true, b); return; }
-      var card = b.closest(".card"), img = card && card.querySelector(".card-pic img, img");
+      var card = b.closest(".card, .kit"), img = card && card.querySelector(".card-pic img, img");
       add(id, 1, img);
       mark(b, true);
       b.classList.add("is-pop"); setTimeout(function () { b.classList.remove("is-pop"); }, 600);

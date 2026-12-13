@@ -38,8 +38,8 @@
   --on-dark: #f3efe6;
   --on-dark-muted: #dbe3e1;
 
-  --btn-soft: #b0563b;      /* Ben 7.12: the hero button, a calmer terracotta, 4.9:1 under white */
-  --btn-solid: #b0563b;     /* Ben 8.12: every orange button in the calmer terracotta of the hero (4.9:1 under white) */
+  --btn-soft: #bf5733;      /* Ben 13.12: lighter and more orange; the lightest that keeps white text at 4.5:1 */
+  --btn-solid: #bf5733;     /* Ben 13.12: every orange button (was #b0563b) */
   --accent-text: #b4411e;
   --tint-12: color-mix(in srgb, var(--orange) 12%, #fff);
   --focus: 0 0 0 3px color-mix(in srgb, var(--orange) 45%, transparent);
@@ -384,6 +384,11 @@ html.is-intro .bottle { z-index: 101; }
 .card-facts.ico .ic { width: 20px; height: 20px; color: var(--ink); stroke: currentColor; stroke-width: 5; stroke-linejoin: round; }
 .flag { display: inline-block; flex: none; width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); vertical-align: middle; }
 .card-facts .nk { color: var(--muted-strong); }
+/* Ben 13.12.2026: the details in one concise line; it may wrap only between items */
+.card-facts.one .f-row { gap: 4px 0; }
+.card-facts.one i { margin-inline: 8px; }
+.card-facts.one .flag { width: 20px; height: 14px; }
+@media (max-width: 767px) { .card-facts.one i { display: none; } .card-facts.one .f-row { gap: 2px 12px; } } /* two cards a row: no separator left hanging at a line start */
 .card-pic img { height: calc(var(--img-h) * .92); object-fit: contain; object-position: bottom; }
 .card-by:empty, .card-note:empty, .card-kosher:empty { min-height: 0; }
 /* Ben, 7.12.2026: kosher right under the name, emphasized (a quiet teal pill); "not kosher" muted; nothing when unknown */
@@ -457,24 +462,16 @@ html.is-intro .bottle { z-index: 101; }
    three of its botanicals leave it and land on the shaker, the jigger and the flask (the lead flower)
    ========================================================================== */
 .pour { position: relative; display: grid; justify-items: center; gap: clamp(40px, 4.4vw, 72px); }
-.pour-src { width: clamp(200px, 17vw, 300px); }
-.pour-src svg { display: block; width: 100%; height: auto; overflow: visible; }
-.pour-src .t { fill: var(--teal); } .pour-src .g { fill: var(--leaf); } .pour-src .o { fill: var(--orange); }
-.pour-src .os { fill: none; stroke: var(--orange); stroke-width: .96px; } .pour-src .ts { fill: none; stroke: var(--teal); stroke-width: .75px; }
 /* Ben, 2.12.2026: one row, each tool beside its box. They stand white, then the botanicals land and both get dressed at once.
    Physical left on purpose: the photos are not mirrored in RTL */
 .kits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--gap-m); width: min(100%, 74vw); margin: 0 auto; padding: 0; list-style: none; }
 .kit { display: grid; justify-items: center; gap: 8px; text-align: center; }
 .kit-img { position: relative; width: 100%; margin-bottom: 16px; }
 .kit-img img { display: block; width: 100%; height: auto; }
-.kit-img .kit-print { position: absolute; inset: 0; }
-.js .kit-img .kit-print { clip-path: circle(0% at var(--x) var(--y)); }
-.js .kit.is-dressed .kit-print, .a11y-still .kit-img .kit-print { clip-path: circle(150% at var(--x) var(--y)); }
-.pour-mark { position: absolute; z-index: 2; /* qa-allow: physical */ left: var(--x); top: var(--y); translate: -50% -50%; width: 12%; height: auto; transform-origin: 0 0; visibility: hidden; }
-.kit-shaker .mark-tool { width: 22%; } .kit-jigger .mark-tool { width: 20%; } .kit-flask .mark-tool { width: 12%; }
-.pour-mark .draw .o { fill: var(--lily, var(--orange)); stroke: var(--lily, var(--orange)); } .pour-mark .draw .os { stroke: var(--lily, var(--orange)); }
 .kit h3 { font-size: calc(clamp(20px, .6vw + .9rem, 26px) * var(--a11y-scale)); font-weight: 500; line-height: 1.3; }
 .kit p { max-width: 24ch; font-size: var(--fs-small); line-height: 1.6; color: var(--muted-strong); text-wrap: balance; }
+.kit-price { font-size: calc(20px * var(--a11y-scale)); font-weight: 500; color: var(--ink); } /* Ben 13.12: the items are products */
+.kit .card-add { justify-self: center; min-width: 200px; }
 /* Ben, 9.12.2026: the white BENRAM box, his 3D clip. Plays once when it enters, sits on the section white (background lifted to 255 in ffmpeg) */
 .gift { display: grid; justify-items: center; gap: 8px; margin: clamp(48px, 5vw, 96px) auto 0; text-align: center; }
 .gift-media { position: relative; width: min(100%, 520px); }
@@ -715,7 +712,6 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
   .route-more { text-align: start; padding-inline-start: 48px; }
   /* phone: the logo is the subject of the section, so it gets the size to read its lines; the three tools fill the row */
   .pour { gap: 32px; }
-  .pour-src { width: clamp(200px, 60vw, 260px); }
   .ft-news { justify-items: center; text-align: center; }
   .ft-news p { margin-inline: auto; }
   .ft-form { justify-content: center; justify-self: stretch; }   /* centred items shrink-wrap to max-content and spill past the edge */
@@ -757,6 +753,10 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
 .shop-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .shop-chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ivory); color: var(--ink); text-decoration: none; }
 .shop-chips a[aria-current="true"] { background: var(--teal); color: #fff; }
+.kosher-only { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 auto 12px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.kosher-only::before { content: ""; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; box-sizing: border-box; }
+.kosher-only[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.kosher-only[aria-pressed="true"]::before { background: #fff; box-shadow: inset 0 0 0 3px var(--teal); }
 @media (hover: hover) and (pointer: fine) { .shop-chips a[aria-current="false"]:hover { background: var(--sand); } }
 .shop-sec { padding-block: clamp(40px, 4.5vw, 72px); }
 .shop-sec[hidden], .shop-sec .card[hidden] { display: none; }
@@ -820,3 +820,5 @@ html.hs-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .hs.is-on .hs-scrim, .hs.is-on .hs-panel { animation: none; } }
 html.a11y-contrast .hs-panel { background: #000 !important; color: #fff !important; }
+
+.br-hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }

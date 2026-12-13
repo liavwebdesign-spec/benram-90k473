@@ -111,13 +111,12 @@
     document.title = name + " · BENRAM Elegant Spirits";
     pdp.setAttribute("aria-label", name);
     $("[data-lat]").textContent = d.lat;
-    var pr = $("[data-price]"), per = $("[data-per]"), note = $(".pr-note", pdp);
+    var pr = $("[data-price]"), per = $("[data-per]");  // Ben 13.12: no separate VAT note
     if (d.price) {
       pr.textContent = money(d.price); pr.classList.remove("tbd");
       per.hidden = false; per.textContent = money(d.per) + ' ל-100 מ"ל';
-      note.hidden = false; note.textContent = 'כולל מע"מ';
     } else {
-      pr.textContent = "המחיר יתעדכן"; pr.classList.add("tbd"); per.hidden = true; note.hidden = true;
+      pr.textContent = "המחיר יתעדכן"; pr.classList.add("tbd"); per.hidden = true;
     }
     $("[data-sbprice]").textContent = d.price ? money(d.price) : "המחיר יתעדכן";
     $("[data-attrs]").innerHTML = DATA.rail[d.key];

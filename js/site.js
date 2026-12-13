@@ -388,16 +388,17 @@
       var fl = Object.keys(FL).filter(function (k) { return country.indexOf(k) > -1; })[0];
       var mark = fl ? '<svg class="flag" aria-hidden="true"><use href="#i-a-flag-' + FL[fl] + '"/></svg>' : ic("a-world");
       // Ben, 7.12.2026: kosher right under the name (always there, empty when unknown), no % icon
-      var kos = '<span class="card-kosher">' + (p.kosher === true ? "<b>" + ic("a-kosher") + "כשר</b>" : p.kosher === false ? '<span class="nk">לא כשר</span>' : "") + "</span>";
-      var row2 = (p.kcal ? "<span>" + ic("a-cal") + p.kcal + ' קק"ל ל-100 מ"ל</span>' : "");
-      var facts = '<span class="f-row"><span>' + ic("a-volume") + p.ml + ' מ"ל</span><span>' + p.abv + "%</span><span>" + mark + country + "</span></span>" +
-        (row2 ? '<span class="f-row">' + row2 + "</span>" : "");
+      var kos = '<span class="card-kosher">' + (p.kosher === true ? "<b>" + ic("a-kosher") + "כשר</b>" : "") + "</span>"; // Ben 13.12: no "not kosher" in listings
+      // Ben 13.12.2026: one concise line (flag, volume, alcohol, calories), as in the shop (_tools/build-shop.py facts_html)
+      var SEP = '<i aria-hidden="true">|</i>';
+      var facts = '<span class="f-row">' + ['<span>' + mark + '<span class="sr">' + country + '</span></span>', '<span>' + p.ml + ' מ"ל</span>', '<span>' + p.abv + '%</span>']
+        .concat(p.kcal ? ['<span>' + p.kcal + ' קק"ל<span class="sr"> ל-100 מ"ל</span></span>'] : []).join(SEP) + '</span>';
       return '<article class="card reveal" style="--i:' + (i % 3) + '">' +
         '<a class="card-a" href="' + (p.href || "#picks") + '" aria-label="' + p.name + ", " + money(p.price) + '">' +
         '<div class="card-img"><span class="card-pic"><img src="' + (p.src || ((window.BENRAM_URLS && BENRAM_URLS.img) || "images/stock/") + p.img + ".webp") + '" alt="" width="' + p.w + '" height="' + p.h + '" loading="lazy"></span>' + (p.tag ? '<span class="card-tag">' + p.tag + "</span>" : "") + "</div>" +
         '<span class="card-by"></span><h3>' + p.name + '</h3></a>' + kos + '<span class="card-note"></span>' +
         '<span class="card-price"><b>' + money(p.price) + '</b><small>' + money(+per) + ' ל-100 מ"ל</small></span>' +
-        '<span class="card-facts ico">' + facts + "</span>" +
+        '<span class="card-facts ico one">' + facts + "</span>" +
         '<button class="card-add" type="button" data-id="' + p.img + '" aria-label="הוספה לסל: ' + p.name + '"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>הוספה לסל</span></button></article>';
     }).join("");
     // adding, the badge and the bag itself: js/cart.js (shared by every page)
@@ -467,53 +468,7 @@
       } });
   })();
 
-  /* ---------- inspired by the logo (Ben, 2.12.2026): each tool stands beside its box, both white. When the pair is really in
-     view, a botanical leaves the small logo for the tool and the lily leaves it for the box, and at the touch both get
-     dressed at once (the print blooms out of the landing spot). Each mark starts at the exact place and size of the same
-     botanical in the small logo, so the logo loses the piece as it flies ---------- */
-  (function pour() {
-    var root = document.querySelector(".pour"), src = root && root.querySelector(".pour-src"); if (!src) return;
-    src.innerHTML = window.BENRAM_LOGO || "";
-    var mini = src.querySelector("svg"); mini.setAttribute("aria-hidden", "true"); mini.setAttribute("focusable", "false"); mini.removeAttribute("role"); mini.removeAttribute("aria-label");
-    var VBW = 770.78, kits = [].slice.call(root.querySelectorAll(".kit"));
-    function at(el) { var x = 0, y = 0; while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x: x, y: y }; }
-    function prep(m) {
-      var d = m.querySelector(".draw"), vb = d.getAttribute("viewBox").split(" ").map(Number);
-      m.style.aspectRatio = vb[2] + " / " + vb[3];
-      d.classList.remove("is-pen"); gsap.set(d.querySelectorAll("path,polygon,circle"), { drawSVG: "100%" });
-      return { m: m, vb: vb, home: mini.querySelector('.el[data-el="' + m.dataset.draw + '"]') };
-    }
-    // the mark is centred on its spot by a CSS translate (-50% -50%), which offsetLeft does not see
-    function from(M) {
-      var s = at(src), t = at(M.m), q = src.offsetWidth / VBW, w = M.m.offsetWidth || 1, h = M.m.offsetHeight || 1;
-      var x = s.x + M.vb[0] * q - (t.x - w / 2), y = s.y + M.vb[1] * q - (t.y - h / 2);
-      // phone: the kits stand one under the other, so a far one gets a shorter flight from above
-      if (y < -innerHeight * .6) { x *= .3; y = -innerHeight * .35; }
-      return { x: x, y: y, scale: M.vb[2] * q / w };
-    }
-    if (still() || !window.ScrollTrigger) { kits.forEach(function (k) { k.classList.add("is-dressed"); }); return; }
-    var LAND = .85;   // Ben, 6.12.2026: "it takes the tools long to get dressed"
-    kits.forEach(function (kit, k) {
-      var marks = [].slice.call(kit.querySelectorAll(".pour-mark")).map(prep), prints = kit.querySelectorAll(".kit-print");
-      var tl = gsap.timeline({ paused: true, onComplete: function () { kit.classList.add("is-dressed"); } });
-      marks.forEach(function (M, j) {
-        var t0 = j * .12, lily = M.m.dataset.draw === "21", spin = [-24, 18][j];
-        tl.set(M.m, { autoAlpha: 1 }, t0).set(M.home, { opacity: 0 }, t0)
-          .fromTo(M.m, { x: function () { return from(M).x; } }, { x: 0, duration: LAND, ease: "power1.inOut" }, t0)
-          .fromTo(M.m, { y: function () { return from(M).y; } }, { y: 0, duration: LAND, ease: "power2.in" }, t0)
-          .fromTo(M.m, { scale: function () { return from(M).scale; } }, { scale: 1, duration: LAND, ease: "power1.inOut" }, t0)
-          .to(M.m, { keyframes: { rotation: [0, spin, 0], easeEach: "sine.inOut" }, duration: LAND, ease: "none" }, t0);
-        if (lily) tl.fromTo(M.m, { "--lily": "#d75227" }, { "--lily": "#054959", duration: LAND * .3, ease: "none", immediateRender: false }, t0 + LAND * .5);
-        // the touch: the print blooms out of the spot, fast, so it reads as "suddenly dressed"
-        var p = prints[j], o = " at " + p.style.getPropertyValue("--x") + " " + p.style.getPropertyValue("--y") + ")";
-        tl.fromTo(p, { clipPath: "circle(0%" + o }, { clipPath: "circle(150%" + o, duration: .5, ease: "power3.out", immediateRender: false }, t0 + LAND * .96)
-          .to(M.m, { autoAlpha: 0, duration: .25, ease: "none" }, t0 + LAND * 1.02);
-      });
-      // a beat of white once the pair is really seen, then the flight
-      ScrollTrigger.create({ trigger: kit.querySelector(".kit-img"), start: "top 75%", once: true,
-        onEnter: function () { gsap.delayedCall(.15 + (innerWidth >= 768 ? k * .15 : 0), function () { tl.invalidate().restart(); }); } });
-    });
-  })();
+  /* inspired by the logo: the flight of the logo onto the tools was removed (Ben 13.12.2026: it made the items look not for sale) */
 
   /* ---------- the BENRAM box clip: plays once on view, pauses off view; the toolbar's stop-motion switch stops it (WCAG 2.2.2) ---------- */
   (function gift() {
@@ -546,7 +501,14 @@
       i.removeAttribute("aria-invalid");
       var ok = f.querySelector("#nc");   // consent: unchecked by default, required before sending (Spam Law, sec. 30A)
       if (ok && !ok.checked) { m.className = "ft-msg err"; m.textContent = "כדי להצטרף צריך לסמן שמסכימים לקבל מיילים."; ok.setAttribute("aria-invalid", "true"); ok.focus(); return; }
-      if (ok) ok.removeAttribute("aria-invalid"); m.className = "ft-msg"; m.textContent = "נרשמתם. הבקבוקים החדשים יגיעו אליכם למייל."; f.reset();
+      if (ok) ok.removeAttribute("aria-invalid");
+      // the form shows only where addresses are really saved (WordPress sets BR_NEWS, 13.12.2026)
+      if (!window.BR_NEWS) { m.className = "ft-msg err"; m.textContent = "ההרשמה עוד לא פתוחה. אפשר לחייג: 074-740-2030."; return; }
+      var hp = f.querySelector("[name=website]"), btn = f.querySelector("button"); btn.disabled = true; m.className = "ft-msg"; m.textContent = "שולח...";
+      fetch(window.BR_NEWS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: i.value.trim(), consent: true, website: hp ? hp.value : "" }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) { btn.disabled = false; if (x.ok) { m.className = "ft-msg"; m.textContent = "נרשמתם. הבקבוקים החדשים יגיעו אליכם למייל."; f.reset(); } else { m.className = "ft-msg err"; m.textContent = (x.j && x.j.message) || "משהו השתבש. נסו שוב בעוד רגע."; } })
+        .catch(function () { btn.disabled = false; m.className = "ft-msg err"; m.textContent = "משהו השתבש. נסו שוב בעוד רגע."; });
     });
   })();
 
