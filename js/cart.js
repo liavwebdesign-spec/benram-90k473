@@ -23,7 +23,9 @@
   Object.keys(qty).forEach(function (id) { if (items.indexOf(id) < 0) delete qty[id]; });
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(items)); sessionStorage.setItem(QKEY, JSON.stringify(qty)); } catch (e) {} }
   function units() { return items.reduce(function (a, id) { return a + qty[id]; }, 0); }
-  function bottles() { return items.reduce(function (a, id) { return a + (C[id].g === NOTBOTTLE ? 0 : qty[id]); }, 0); }
+  // the branded gift bag (x = extra, not a bottle): offered in the drawer once there is a bottle in the bag
+  var GIFT = "prod-giftbag";
+  function bottles() { return items.reduce(function (a, id) { return a + (C[id].g === NOTBOTTLE || C[id].x ? 0 : qty[id]); }, 0); }
   function lines() { return items.map(function (id) { var p = C[id]; return { id: id, item: p, q: qty[id], sum: p.p ? p.p * qty[id] : null }; }); }
   function totals() {
     var sub = 0, open = 0;
@@ -55,6 +57,9 @@
       '<button class="bag-x" type="button" data-bagx aria-label="סגירת הסל">' + ic("a-close") + "</button></div>" +
       '<div class="bag-ship" hidden><p class="bag-ship-t"></p><span class="bag-bar" aria-hidden="true"><i></i></span></div>' +
       '<div class="bag-body"><ul class="bag-list"></ul>' +
+      (C[GIFT] ? '<div class="bag-up" hidden><span class="bag-pic"><img src="' + (C[GIFT].img || U.img + GIFT + ".webp") + '" alt="" width="' + C[GIFT].w + '" height="' + C[GIFT].h + '" loading="lazy" decoding="async"></span>' +
+        '<p><b>לעטוף כמתנה?</b>שקית BENRAM ממותגת עם איורי הלוגו, ' + money(C[GIFT].p) + "</p>" +
+        '<button class="btn btn-ghost bag-up-add" type="button">הוספה</button></div>' : "") +
       '<div class="bag-empty" hidden><svg class="bag-art" viewBox="0 0 120 160" aria-hidden="true"><use href="#i-bottle"/></svg>' +
       "<p><b>הסל עדיין ריק</b>מה שתבחרו יחכה כאן עד שתסיימו.</p>" +
       '<a class="btn btn-ghost" href="' + U.shop + '">לכל המוצרים</a></div></div>' +
@@ -107,6 +112,8 @@
     Object.keys(have).forEach(function (k) { have[k].remove(); });
     bag.querySelector(".bag-empty").hidden = !!n;
     bag.querySelector(".bag-foot").hidden = !n;
+    var up = bag.querySelector(".bag-up");
+    if (up) up.hidden = !T.bottles || items.indexOf(GIFT) > -1;
     var ship = bag.querySelector(".bag-ship");
     ship.hidden = !n || !T.bottles;
     if (T.bottles) {
@@ -114,37 +121,46 @@
       ship.querySelector(".bag-bar i").style.transform = "scaleX(" + Math.min(1, T.bottles / SHIP.qty) + ")";
       ship.classList.toggle("is-free", !T.left);
     }
-    bag.querySelector("[data-bsub]").textContent = money(T.sub);
+    bag.querySelector("[data-bsub]").textContent = T.open && !T.sub ? "המחיר יתעדכן" : money(T.sub);
     bag.querySelector("[data-bship]").textContent = T.ship ? money(T.ship) : "חינם";
     bag.querySelector("[data-bshipnote]").textContent = "";
-    bag.querySelector("[data-btot]").textContent = money(T.total);
+    bag.querySelector("[data-btot]").textContent = T.open ? "המחיר יתעדכן" : money(T.total);
     var op = bag.querySelector("[data-bopen]");
     op.hidden = !T.open;
-    op.textContent = T.open === 1 ? "למוצר אחד בסל המחיר עוד יתעדכן. אחזור אליכם עם הסכום לפני החיוב." : "ל-" + T.open + " מוצרים בסל המחיר עוד יתעדכן. אחזור אליכם עם הסכום לפני החיוב.";
+    op.textContent = (T.open === 1 ? "למוצר אחד בסל אין עדיין מחיר" : "ל-" + T.open + " מוצרים בסל אין עדיין מחיר") + ", ולכן אי אפשר לשלם עליהם באתר. להזמנה חייגו אליי: 074-740-2030.";
+    if (T.open === 1) op.textContent = op.textContent.replace("לשלם עליהם", "לשלם עליו");
   }
 
   var outside = [];
   function setOpen(v, from) {
     clearTimeout(closeT);
     if (v) {
-      if (onCheckout) return;
       opener = from || document.activeElement;
       render();
       outside = [].slice.call(document.body.children).filter(function (x) { return x !== bag && x !== live && !x.inert && x.tagName !== "SCRIPT"; });
       outside.forEach(function (x) { x.inert = true; });
       bag.classList.add("open"); doc.classList.add("bag-on");
-      if (cartBtn) cartBtn.setAttribute("aria-expanded", "true");
+      if (cartBtn && !onCheckout) cartBtn.setAttribute("aria-expanded", "true");
       setTimeout(function () { (bag.querySelector(".bag-go:not([hidden])") && units() ? panel : panel).focus({ preventScroll: true }); }, 60);
     } else {
       if (!bag.classList.contains("open")) return;
       bag.classList.remove("open"); doc.classList.remove("bag-on");
       outside.forEach(function (x) { x.inert = false; }); outside = [];
-      if (cartBtn) cartBtn.setAttribute("aria-expanded", "false");
-      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
+      if (cartBtn && !onCheckout) cartBtn.setAttribute("aria-expanded", "false");
+      var back = opener && opener.offsetParent ? opener : onCheckout ? document.querySelector("[data-coempty] a") : opener;
+      if (back && back.focus && document.contains(back)) back.focus({ preventScroll: true });
     }
   }
+  if (onCheckout) bag.querySelector(".bag-go span").textContent = "חזרה לתשלום";
   bag.addEventListener("click", function (e) {
     if (e.target.closest("[data-bagx]")) { setOpen(false); return; }
+    if (onCheckout && e.target.closest(".bag-go")) { e.preventDefault(); setOpen(false); return; }
+    if (e.target.closest(".bag-up-add")) {
+      set(GIFT, 1); changed("add"); render(); badge(units(), 1);
+      say("נוספה לסל: " + C[GIFT].n + ". " + words(units()));
+      var gr = list.querySelector('[data-id="' + GIFT + '"] .bag-rm'); if (gr) gr.focus();
+      return;
+    }
     var row = e.target.closest(".bag-row"); if (!row) return;
     var id = row.dataset.id, d = e.target.closest("[data-d]");
     if (d) {
@@ -274,7 +290,10 @@
   });
 
   markAll(); badge(units()); render();
-  if (/[?&]bag=open/.test(location.search)) setTimeout(function () { setOpen(true, cartBtn); }, 400);
+  if (/[?&]bag=open/.test(location.search)) setTimeout(function wait() {
+    if (doc.classList.contains("is-intro")) return setTimeout(wait, 400);
+    setOpen(true, cartBtn);
+  }, 400);
 
   window.BenramCart = {
     add: add, set: function (id, n) { set(id, n); changed("set"); render(); badge(units()); },

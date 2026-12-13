@@ -88,8 +88,13 @@
     $("[data-trust-ship]").textContent = T.left ? "משלוח חינם מ-" + B.ship.qty + " בקבוקים" : "המשלוח עליי";
     var open = L.filter(function (l) { return l.sum == null; }).length, op = $("[data-oopen]");
     op.hidden = !open;
-    if (open) op.textContent = (open === 1 ? "מוצר אחד עדיין בלי מחיר" : open + " מוצרים עדיין בלי מחיר") + ". אעדכן אתכם בטלפון לפני החיוב.";
-    $("[data-paylabel]").textContent = "לתשלום " + B.money(T.sub + f);
+    if (open) {   // nothing can be charged while a line has no price
+      op.innerHTML = (open === 1 ? "למוצר אחד אין עדיין מחיר, ולכן אי אפשר לשלם עליו באתר." : "ל-" + open + " מוצרים אין עדיין מחיר, ולכן אי אפשר לשלם עליהם באתר.") +
+        ' להזמנה חייגו אליי: <a href="tel:+97247402030">074-740-2030</a>. <button class="osum-edit" type="button" data-drop>' + (open === 1 ? "להסיר אותו ולהמשיך" : "להסיר אותם ולהמשיך") + "</button>";
+      if (!T.sub) $("[data-osub]", osum).textContent = "המחיר יתעדכן";
+      $("[data-otot]", osum).textContent = "המחיר יתעדכן";
+    }
+    $("[data-paylabel]").textContent = open ? "לתשלום" : "לתשלום " + B.money(T.sub + f);
   }
   B.on(render);
 
@@ -161,13 +166,82 @@
     m.textContent = v ? "הקוד " + v + " לא מוכר. כדאי לבדוק את האותיות ולנסות שוב." : "הקלידו את הקוד ולחצו הפעלה.";
   });
   $("[data-edit]").addEventListener("click", function () { B.open(this); });
-  $$("[data-soon]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); say("התקנון ומדיניות הביטול ייכתבו לפני העלייה לאוויר."); }); });
+  $("[data-oopen]").addEventListener("click", function (e) {
+    if (!e.target.closest("[data-drop]")) return;
+    B.lines().filter(function (l) { return l.sum == null; }).forEach(function (l) { B.set(l.id, 0); });
+    say("המוצרים בלי מחיר הוסרו מהסל");
+    if (B.units()) $("[data-edit]").focus({ preventScroll: true });
+  });
+  /* ---------- terms and policies open over the form, so nothing typed is lost (Liav 13.12.2026).
+     On WordPress the live page is read, so Ben's edits show; elsewhere the copy built into the page is used. ---------- */
+  (function () {
+    if (!$("[data-checkout]") || !window.HTMLDialogElement) return;
+    var BY_TEXT = { "התקנון": "terms", "תקנון": "terms", "תקנון האתר": "terms", "מדיניות הביטול וההחזרות": "terms#cancel",
+      "ביטול עסקה": "cancel", "משלוחים והחזרות": "shipping", "מדיניות פרטיות": "privacy", "הצהרת נגישות": "accessibility" };
+    function keyOf(a) {
+      var t = BY_TEXT[a.textContent.trim()], href = a.getAttribute("href") || "", m = href.match(/\/(terms|shipping|privacy|accessibility|cancel)\/(#[\w-]+)?$/);
+      if (t === "terms#cancel") return t;
+      return m ? m[1] + (m[2] || "") : t;
+    }
+    var dlg = document.createElement("dialog");
+    dlg.className = "pol"; dlg.setAttribute("aria-labelledby", "pol-t");
+    dlg.innerHTML = '<div class="pol-box"><div class="pol-head"><h2 id="pol-t"></h2><button type="button" class="pol-x" aria-label="סגירה">✕</button></div><div class="pol-body" tabindex="0"></div></div>';
+    document.body.appendChild(dlg);
+    var body = $(".pol-body", dlg), title = $("#pol-t", dlg), opener = null, wanted = "";
+    function fill(key, html, heading) {
+      var at = key.split("#")[1];
+      title.textContent = heading; body.innerHTML = html;
+      var form = $("form", body);   // the cancellation form stays on its own page
+      if (form) {
+        var p = document.createElement("p");
+        p.innerHTML = '<a href="/cancel/" target="_blank" rel="noopener" data-newtab>לטופס הביטול (נפתח בלשונית חדשה)</a>';
+        form.replaceWith(p);
+      }
+      body.scrollTop = 0;
+      var h = at && body.querySelector('[id="' + at + '"]');
+      if (h) body.scrollTop = h.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+    }
+    function open(key, href) {
+      var name = key.split("#")[0], tpl = $("#pol-" + name);
+      if (!tpl) return false;
+      wanted = key;
+      if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add("pol-on"); }
+      fill(key, tpl.innerHTML, tpl.getAttribute("data-title"));
+      var u = null; try { u = new URL(href, location.href); } catch (e) {}
+      if (u && u.origin === location.origin && u.pathname.indexOf("/" + name + "/") > -1 && window.fetch) {
+        var shown = body.scrollTop;
+        fetch(u.pathname, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+          var live = t && new DOMParser().parseFromString(t, "text/html").querySelector(".plain-body");
+          if (live && dlg.open && wanted === key && body.scrollTop === shown) fill(key, live.innerHTML, tpl.getAttribute("data-title"));
+        }).catch(function () {});
+      }
+      return true;
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a");
+      if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.hasAttribute("data-newtab")) return;
+      var key = keyOf(a);
+      if (!key) return;
+      var inside = dlg.contains(a);
+      if (open(key, a.getAttribute("href"))) { e.preventDefault(); if (inside) body.focus(); else opener = a; }
+    });
+    $(".pol-x", dlg).addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () { document.documentElement.classList.remove("pol-on"); if (opener) opener.focus({ preventScroll: true }); });
+  })();
 
   /* ---------- pay: everything is checked only now; the button locks after the click, never before ---------- */
   var pay = $("[data-pay]"), busy = false;
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (busy) return;
+    if (B.totals().open) {
+      var op = $("[data-oopen]");
+      say(op.textContent);
+      $("[data-drop]", op).focus({ preventScroll: true });
+      op.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" });
+      return;
+    }
     var bad = $$("input, textarea", form).filter(function (i) { return i.type !== "radio" && !check(i); });
     if (bad.length) {
       say(bad.length === 1 ? "שדה אחד צריך תיקון" : bad.length + " שדות צריכים תיקון");
